@@ -247,6 +247,14 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:payments.view')
         ->name('payments.index');
 
+    Route::get('/payments/create', [PaymentController::class, 'create'])
+        ->middleware('permission:payments.create')
+        ->name('payments.create');
+
+    Route::post('/payments', [PaymentController::class, 'store'])
+        ->middleware('permission:payments.create')
+        ->name('payments.store');
+
     /*
     |--------------------------------------------------------------------------
     | Templates

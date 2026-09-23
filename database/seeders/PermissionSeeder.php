@@ -42,6 +42,7 @@ class PermissionSeeder extends Seeder
 
             // Payments
             ['key' => 'payments.view', 'name' => 'View Payments', 'module' => 'Payments'],
+            ['key' => 'payments.create', 'name' => 'Create Payments', 'module' => 'Payments'],
             ['key' => 'payments.edit', 'name' => 'Edit Payments', 'module' => 'Payments'],
 
             // Templates

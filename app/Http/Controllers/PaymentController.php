@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class PaymentController extends Controller
 {
@@ -337,5 +339,206 @@ class PaymentController extends Controller
             'stats',
             'payments'
         ));
+    }
+
+    public function create(Request $request)
+    {
+        $user = $request->user();
+        abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
+
+        $invoiceId = $request->integer('invoice_id');
+        abort_if(! $invoiceId, 404, 'Invoice ID is required.');
+
+        $invoice = DB::table('invoices')
+            ->where('id', $invoiceId)
+            ->first();
+
+        abort_if(! $invoice, 404, 'Invoice not found.');
+        abort_if(! $user->hasCompanyAccess($invoice->company_id), 403, 'Unauthorized company access.');
+
+        if ($invoice->status === 'CANCELLED') {
+            return redirect()
+                ->route('invoices.show', $invoice->id)
+                ->with('error', 'Cannot record payment for a cancelled invoice.');
+        }
+
+        if ($invoice->status === 'PAID' || (float) $invoice->balance_amount <= 0) {
+            return redirect()
+                ->route('invoices.show', $invoice->id)
+                ->with('info', 'This invoice is already fully paid.');
+        }
+
+        $company = DB::table('companies')
+            ->where('id', $invoice->company_id)
+            ->first();
+
+        $customer = DB::table('customers')
+            ->where('id', $invoice->customer_id)
+            ->first();
+
+        $currency = $company->currency ?? 'LKR';
+
+        $payments = DB::table('payments')
+            ->where('invoice_id', $invoice->id)
+            ->orderByDesc('payment_date')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('payments.create', compact('invoice', 'company', 'customer', 'currency', 'payments'));
+    }
+
+    public function store(Request $request)
+    {
+        $user = $request->user();
+        abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
+
+        $validated = $request->validate([
+            'invoice_id' => 'required|integer|exists:invoices,id',
+            'payment_amount' => 'required|numeric|gt:0',
+            'payment_date' => 'required|date',
+            'payment_method' => 'required|in:CASH,BANK_TRANSFER,CARD,CHEQUE,OTHER',
+            'reference' => 'nullable|string|max:255',
+            'notes' => 'nullable|string',
+        ]);
+
+        $invoice = DB::table('invoices')
+            ->where('id', $validated['invoice_id'])
+            ->first();
+
+        abort_if(! $invoice, 404, 'Invoice not found.');
+        abort_if(! $user->hasCompanyAccess($invoice->company_id), 403, 'Unauthorized company access.');
+
+        if ($invoice->status === 'CANCELLED') {
+            throw ValidationException::withMessages([
+                'payment_amount' => 'Cannot record payment for a cancelled invoice.',
+            ]);
+        }
+
+        $company = DB::table('companies')
+            ->where('id', $invoice->company_id)
+            ->first();
+
+        $currency = $company->currency ?? 'LKR';
+
+        $currentBalance = $this->decimalToInteger($invoice->balance_amount);
+        $paymentAmount = $this->decimalToInteger($validated['payment_amount']);
+
+        if ($currentBalance <= 0 || $invoice->status === 'PAID') {
+            throw ValidationException::withMessages([
+                'payment_amount' => 'This invoice is already fully paid.',
+            ]);
+        }
+
+        if ($paymentAmount > $currentBalance) {
+            $formattedBalance = number_format((float) $invoice->balance_amount, 2);
+            throw ValidationException::withMessages([
+                'payment_amount' => "Payment amount cannot exceed the remaining balance ({$currency} {$formattedBalance}).",
+            ]);
+        }
+
+        DB::transaction(function () use ($invoice, $validated, $paymentAmount, $currentBalance) {
+            $paymentDecimal = $this->integerToDecimal($paymentAmount);
+
+            $paymentId = DB::table('payments')->insertGetId([
+                'invoice_id' => $invoice->id,
+                'payment_date' => $validated['payment_date'],
+                'amount' => $paymentDecimal,
+                'payment_method' => $validated['payment_method'],
+                'reference' => $validated['reference'] ?? null,
+                'notes' => $validated['notes'] ?? null,
+                'created_by' => auth()->id(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $newBalance = max(0, $currentBalance - $paymentAmount);
+            $currentPaid = $this->decimalToInteger($invoice->amount_paid);
+            $newPaid = $currentPaid + $paymentAmount;
+
+            $newStatus = $newBalance === 0 ? 'PAID' : 'PARTIALLY_PAID';
+
+            DB::table('invoices')
+                ->where('id', $invoice->id)
+                ->update([
+                    'amount_paid' => $this->integerToDecimal($newPaid),
+                    'balance_amount' => $this->integerToDecimal($newBalance),
+                    'status' => $newStatus,
+                    'updated_at' => now(),
+                ]);
+
+            ActivityLogger::log(
+                'RECORD PAYMENT',
+                'Invoice',
+                $invoice->id,
+                $invoice->company_id,
+                [
+                    'amount_paid' => $invoice->amount_paid,
+                    'balance_amount' => $invoice->balance_amount,
+                    'status' => $invoice->status,
+                ],
+                [
+                    'amount_paid' => $this->integerToDecimal($newPaid),
+                    'balance_amount' => $this->integerToDecimal($newBalance),
+                    'payment_amount' => $paymentDecimal,
+                    'status' => $newStatus,
+                ]
+            );
+
+            ActivityLogger::log(
+                'CREATE',
+                'Payment',
+                $paymentId,
+                $invoice->company_id,
+                null,
+                [
+                    'invoice_id' => $invoice->id,
+                    'invoice_number' => $invoice->invoice_number,
+                    'amount' => $paymentDecimal,
+                    'payment_method' => $validated['payment_method'],
+                    'payment_date' => $validated['payment_date'],
+                    'reference' => $validated['reference'] ?? null,
+                ]
+            );
+        });
+
+        return redirect()
+            ->route('invoices.show', $invoice->id)
+            ->with('success', 'Payment of '.$currency.' '.number_format($validated['payment_amount'], 2).' recorded successfully.');
+    }
+
+    private function decimalToInteger(mixed $value, int $scale = 2): int
+    {
+        $value = trim((string) $value);
+
+        $negative = str_starts_with($value, '-');
+
+        if ($negative) {
+            $value = substr($value, 1);
+        }
+
+        [$whole, $fraction] = array_pad(explode('.', $value, 2), 2, '');
+
+        $whole = preg_replace('/[^0-9]/', '', $whole);
+        $fraction = preg_replace('/[^0-9]/', '', $fraction);
+        $fraction = substr(str_pad($fraction, $scale, '0'), 0, $scale);
+
+        $multiplier = 10 ** $scale;
+        $result = ((int) ($whole ?: 0) * $multiplier) + (int) ($fraction ?: 0);
+
+        return $negative ? -$result : $result;
+    }
+
+    private function integerToDecimal(int $value, int $scale = 2): string
+    {
+        $negative = $value < 0;
+        $value = abs($value);
+
+        $multiplier = 10 ** $scale;
+        $whole = intdiv($value, $multiplier);
+        $fraction = $value % $multiplier;
+
+        $formatted = sprintf('%d.%0'.$scale.'d', $whole, $fraction);
+
+        return $negative ? '-'.$formatted : $formatted;
     }
 }

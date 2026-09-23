@@ -165,12 +165,19 @@
                                         <a href="{{ route('invoices.edit', $invoice->id) }}">Edit</a>
                                     @endif
 
-                                    @if(Route::has('invoices.pdf'))
-                                        <a href="{{ route('invoices.pdf', $invoice->id) }}" target="_blank">Export PDF</a>
+                                    @php
+                                        $canPay = (float) $invoice->balance_amount > 0 && !in_array($invoice->status, ['PAID', 'CANCELLED']);
+                                    @endphp
+                                    @if(Route::has('payments.create'))
+                                        @if($canPay)
+                                            <a href="{{ route('payments.create', ['invoice_id' => $invoice->id]) }}">Payment</a>
+                                        @else
+                                            <span style="color: #94a3b8; cursor: not-allowed;" title="{{ $invoice->status === 'CANCELLED' ? 'Invoice is cancelled' : 'Invoice is fully paid' }}">Payment</span>
+                                        @endif
                                     @endif
 
-                                    @if(Route::has('payments.create'))
-                                        <a href="{{ route('payments.create', ['invoice_id' => $invoice->id]) }}">Pay</a>
+                                    @if(Route::has('invoices.pdf'))
+                                        <a href="{{ route('invoices.pdf', $invoice->id) }}" target="_blank">Export PDF</a>
                                     @endif
                                 </div>
                             </td>

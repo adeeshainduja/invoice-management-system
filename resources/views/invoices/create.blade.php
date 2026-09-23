@@ -542,7 +542,7 @@
                         <i data-lucide="credit-card"></i>
 
                         <div>
-                            <h2>Payment Details</h2>
+                            <h2>Payment Details <small style="font-size: 13px; font-weight: normal; color: #64748b;"></small></h2>
                             <p>Record payment for this invoice</p>
                         </div>
                     </div>
@@ -551,44 +551,42 @@
                     <div class="form-grid">
 
                         <div>
-                            <label>Payment Method *</label>
+                            <label>Payment Method <small style="color: #64748b; font-weight: normal;"></small></label>
 
                             <select
                                 name="payment_method"
-                                required
                             >
-                                <option value="">Select Method</option>
-                                <option value="BANK_TRANSFER">Bank Transfer</option>
-                                <option value="CASH">Cash</option>
-                                <option value="CARD">Card</option>
-                                <option value="CHEQUE">Cheque</option>
-                                <option value="OTHER">Other</option>
+                                <option value="">Select Method </option>
+                                <option value="BANK_TRANSFER" {{ old('payment_method') === 'BANK_TRANSFER' ? 'selected' : '' }}>Bank Transfer</option>
+                                <option value="CASH" {{ old('payment_method') === 'CASH' ? 'selected' : '' }}>Cash</option>
+                                <option value="CARD" {{ old('payment_method') === 'CARD' ? 'selected' : '' }}>Card</option>
+                                <option value="CHEQUE" {{ old('payment_method') === 'CHEQUE' ? 'selected' : '' }}>Cheque</option>
+                                <option value="OTHER" {{ old('payment_method') === 'OTHER' ? 'selected' : '' }}>Other</option>
                             </select>
                         </div>
 
                         <div>
-                            <label>Payment Date *</label>
+                            <label>Payment Date <small style="color: #64748b; font-weight: normal;"></small></label>
 
                             <input
                                 type="date"
                                 name="payment_date"
                                 value="{{ old('payment_date', now()->format('Y-m-d')) }}"
-                                required
                             >
                         </div>
 
                         <div>
-                            <label>Payment Amount ({{ $currency }}) *</label>
+                            <label>Payment Amount ({{ $currency }}) <small style="color: #64748b; font-weight: normal;"></small></label>
 
                             <input
                                 type="number"
                                 name="payment_amount"
                                 id="paymentAmount"
                                 value="{{ old('payment_amount') }}"
-                                min="0.01"
+                                min="0"
                                 step="0.01"
                                 class="calc"
-                                required
+                                placeholder="0.00"
                             >
                         </div>
 

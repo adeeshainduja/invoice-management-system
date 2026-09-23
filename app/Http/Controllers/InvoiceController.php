@@ -132,7 +132,15 @@ class InvoiceController extends Controller
             })
             ->when(
                 $request->status,
-                fn ($q, $status) => $q->where('invoices.status', $status)
+                function ($q, $status) {
+                    if ($status === 'SENT' || $status === 'ISSUED') {
+                        $q->whereIn('invoices.status', ['ISSUED', 'SENT']);
+                    } elseif ($status === 'PARTIAL' || $status === 'PARTIALLY_PAID') {
+                        $q->whereIn('invoices.status', ['PARTIAL', 'PARTIALLY_PAID']);
+                    } else {
+                        $q->where('invoices.status', $status);
+                    }
+                }
             )
             ->when(
                 $request->customer_id,
@@ -305,11 +313,11 @@ class InvoiceController extends Controller
 
             'terms_conditions' => 'nullable|string',
 
-            'payment_method' => 'required|in:CASH,BANK_TRANSFER,CARD,CHEQUE,OTHER',
+            'payment_method' => 'nullable|in:CASH,BANK_TRANSFER,CARD,CHEQUE,OTHER',
 
-            'payment_date' => 'required|date',
+            'payment_date' => 'nullable|date',
 
-            'payment_amount' => 'required|numeric|gt:0',
+            'payment_amount' => 'nullable|numeric|min:0',
 
             'payment_reference' => 'nullable|string|max:255',
 
@@ -534,10 +542,26 @@ class InvoiceController extends Controller
                 + $taxTotal
                 + $additionalCharges;
 
-            $paymentAmount =
-                $this->decimalToInteger(
-                    $data['payment_amount']
-                );
+            $rawPaymentAmount = $data['payment_amount'] ?? null;
+            $hasPayment = $rawPaymentAmount !== null && (float) $rawPaymentAmount > 0;
+
+            if ($hasPayment) {
+                if (empty($data['payment_method'])) {
+                    throw ValidationException::withMessages([
+                        'payment_method' => 'Payment method is required when recording a payment.',
+                    ]);
+                }
+
+                if (empty($data['payment_date'])) {
+                    throw ValidationException::withMessages([
+                        'payment_date' => 'Payment date is required when recording a payment.',
+                    ]);
+                }
+            }
+
+            $paymentAmount = $hasPayment
+                ? $this->decimalToInteger($data['payment_amount'])
+                : 0;
 
             if ($paymentAmount > $grandTotal) {
                 throw ValidationException::withMessages([
@@ -546,12 +570,12 @@ class InvoiceController extends Controller
             }
 
             $balanceAmount =
-                $grandTotal - $paymentAmount;
+                max(0, $grandTotal - $paymentAmount);
 
             $status =
-                $balanceAmount <= 0
+                $paymentAmount >= $grandTotal && $grandTotal > 0
                     ? 'PAID'
-                    : 'PARTIALLY_PAID';
+                    : ($paymentAmount > 0 ? 'PARTIALLY_PAID' : 'ISSUED');
 
             $invoiceId = DB::table('invoices')
                 ->insertGetId([
@@ -668,27 +692,29 @@ class InvoiceController extends Controller
                     ]);
             }
 
-            DB::table('payments')->insert([
-                'invoice_id' => $invoiceId,
+            if ($hasPayment && $paymentAmount > 0) {
+                DB::table('payments')->insert([
+                    'invoice_id' => $invoiceId,
 
-                'payment_date' => $data['payment_date'],
+                    'payment_date' => $data['payment_date'],
 
-                'amount' => $this->integerToDecimal(
-                    $paymentAmount
-                ),
+                    'amount' => $this->integerToDecimal(
+                        $paymentAmount
+                    ),
 
-                'payment_method' => $data['payment_method'],
+                    'payment_method' => $data['payment_method'],
 
-                'reference' => $data['payment_reference'] ?? null,
+                    'reference' => $data['payment_reference'] ?? null,
 
-                'notes' => $data['payment_notes'] ?? null,
+                    'notes' => $data['payment_notes'] ?? null,
 
-                'created_by' => auth()->id(),
+                    'created_by' => auth()->id(),
 
-                'created_at' => now(),
+                    'created_at' => now(),
 
-                'updated_at' => now(),
-            ]);
+                    'updated_at' => now(),
+                ]);
+            }
 
             if (! empty($data['schedule_enabled'])) {
 
@@ -1349,7 +1375,7 @@ class InvoiceController extends Controller
                 } elseif ($status === 'DRAFT') {
                     $status = 'DRAFT';
                 } else {
-                    $status = 'SENT';
+                    $status = 'ISSUED';
                 }
             }
 

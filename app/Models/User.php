@@ -75,6 +75,12 @@ class User extends Authenticatable
                 ->exists();
         }
 
+        if ($permission === 'payments.create' || $permission === 'payments.update' || $permission === 'payments.edit') {
+            return $this->permissions()
+                ->whereIn('key', ['payments.create', 'payments.update', 'payments.edit', 'invoices.create', 'invoices.update', 'invoices.edit'])
+                ->exists();
+        }
+
         return $this->permissions()
             ->where('key', $permission)
             ->exists();
