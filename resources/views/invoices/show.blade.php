@@ -339,9 +339,24 @@
                     <a
                         href="{{ route('payments.create', ['invoice_id' => $invoice->id]) }}"
                         class="primary"
-                        style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;"
+                        style="
+                            text-decoration: none;
+                            display: inline-flex;
+                            align-items: center;
+                            justify-content: center;
+                            gap: 7px;
+                            padding: 10px 18px;
+                            background: #2563eb;
+                            color: #ffffff;
+                            border: 1px solid #2563eb;
+                            border-radius: 8px;
+                            font-size: 13px;
+                            font-weight: 600;
+                            line-height: 1;
+                            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.20);
+                        "
                     >
-                        <i data-lucide="credit-card"></i>
+                        <i data-lucide="credit-card" style="width: 16px; height: 16px;"></i>
                         Record Payment
                     </a>
                 @endif
