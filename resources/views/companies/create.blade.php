@@ -134,6 +134,18 @@
                         name="website"
                         value="{{ old('website') }}"
                         placeholder="https://example.com"
+                        style="
+                            width: 100%;
+                            height: 42px;
+                            padding: 10px 14px;
+                            border: 1px solid #cbd5e1;
+                            border-radius: 6px;
+                            background: #fff;
+                            color: #334155;
+                            font-size: 16px;
+                            font-family: inherit;
+                            box-sizing: border-box;
+                    "
                     >
 
                 </section>
@@ -316,6 +328,19 @@
                         max="100"
                         step="0.01"
                         placeholder="18"
+                        style="
+                            width: 100%;
+                            height: 42px;
+                            padding: 10px 14px;
+                            border: 1px solid #cbd5e1;
+                            border-radius: 6px;
+                            background: #fff;
+                            color: #334155;
+                            font-size: 16px;
+                            font-family: inherit;
+                            box-sizing: border-box;
+                            outline: none;
+                        "
                     >
 
                 </section>
@@ -349,6 +374,19 @@
                         name="quotation_next_number"
                         value="{{ old('quotation_next_number', 1) }}"
                         min="1"
+                        style="
+                            width: 100%;
+                            height: 42px;
+                            padding: 10px 14px;
+                            border: 1px solid #cbd5e1;
+                            border-radius: 6px;
+                            background: #fff;
+                            color: #334155;
+                            font-size: 16px;
+                            font-family: inherit;
+                            box-sizing: border-box;
+                            outline: none;
+                        "
                     >
 
 
@@ -371,6 +409,19 @@
                         name="invoice_next_number"
                         value="{{ old('invoice_next_number', 1) }}"
                         min="1"
+                        style="
+                            width: 100%;
+                            height: 42px;
+                            padding: 10px 14px;
+                            border: 1px solid #cbd5e1;
+                            border-radius: 6px;
+                            background: #fff;
+                            color: #334155;
+                            font-size: 16px;
+                            font-family: inherit;
+                            box-sizing: border-box;
+                            outline: none;
+                        "
                     >
 
 
