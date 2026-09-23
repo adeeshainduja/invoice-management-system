@@ -158,6 +158,7 @@
             cursor: pointer;
             transition: 0.15s ease;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            text-decoration: none;
         }
 
         .btn-export:hover {
@@ -236,10 +237,10 @@
             </div>
 
             <div class="export-group">
-                <button type="button" class="btn-export" onclick="alert('Export PDF feature is ready to be linked to your export engine.')">
+                <a href="{{ route('reports.invoices.pdf', request()->query()) }}" class="btn-export">
                     <i data-lucide="file-down"></i>
                     Export PDF
-                </button>
+                </a>
 
                 <button type="button" class="btn-export" onclick="alert('Export Excel feature is ready to be linked to your export engine.')">
                     <i data-lucide="sheet"></i>

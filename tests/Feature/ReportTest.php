@@ -705,3 +705,111 @@ test('admin can filter customer reports by company and sees customer table data'
     $response->assertSee('Delta Ltd');
     $response->assertSee('LKR 8,000.00');
 });
+
+function createPdfTestCompany(string $name): Company
+{
+    return Company::create([
+        'name' => $name,
+        'registration_number' => 'REG-'.rand(1000, 9999),
+        'currency' => 'USD',
+        'address_line_1' => '123 Main St',
+        'city' => 'Colombo',
+        'country' => 'Sri Lanka',
+        'phone' => '+94112345678',
+        'email' => 'test@example.com',
+        'website' => 'https://example.com',
+        'logo_path' => 'logos/test.png',
+        'quotation_prefix' => 'QT-',
+        'invoice_prefix' => 'INV-',
+        'status' => 'ACTIVE',
+    ]);
+}
+
+test('admin can export invoice report as pdf with filters', function () {
+    $admin = User::factory()->create([
+        'role' => 'ADMIN',
+        'status' => 'ACTIVE',
+    ]);
+
+    $company = createPdfTestCompany('PDF Test Co 1');
+
+    $response = $this->actingAs($admin)->get(route('reports.invoices.pdf', [
+        'company_id' => $company->id,
+        'from_date' => '2026-01-01',
+        'to_date' => '2026-12-31',
+    ]));
+
+    $response->assertOk();
+    $response->assertHeader('content-type', 'application/pdf');
+    expect($response->headers->get('content-disposition'))->toContain('invoice-report-');
+});
+
+test('admin can export payment report as pdf with filters', function () {
+    $admin = User::factory()->create([
+        'role' => 'ADMIN',
+        'status' => 'ACTIVE',
+    ]);
+
+    $company = createPdfTestCompany('PDF Test Co 2');
+
+    $response = $this->actingAs($admin)->get(route('reports.payments.pdf', [
+        'company_id' => $company->id,
+        'payment_method' => 'CASH',
+    ]));
+
+    $response->assertOk();
+    $response->assertHeader('content-type', 'application/pdf');
+    expect($response->headers->get('content-disposition'))->toContain('payment-report-');
+});
+
+test('user can export payment report as pdf with company_id=2', function () {
+    $admin = User::factory()->create([
+        'role' => 'ADMIN',
+        'status' => 'ACTIVE',
+    ]);
+
+    // Ensure company with id 2 exists
+    $company1 = createPdfTestCompany('Company 1');
+    $company2 = createPdfTestCompany('Company 2');
+
+    $response = $this->actingAs($admin)->get('/reports/payments/pdf?company_id='.$company2->id);
+
+    $response->assertOk();
+    $response->assertHeader('content-type', 'application/pdf');
+    expect($response->headers->get('content-disposition'))->toContain('payment-report-');
+});
+
+test('admin can export quotation report as pdf with filters', function () {
+    $admin = User::factory()->create([
+        'role' => 'ADMIN',
+        'status' => 'ACTIVE',
+    ]);
+
+    $company = createPdfTestCompany('PDF Test Co 3');
+
+    $response = $this->actingAs($admin)->get(route('reports.quotations.pdf', [
+        'company_id' => $company->id,
+        'status' => 'ACCEPTED',
+    ]));
+
+    $response->assertOk();
+    $response->assertHeader('content-type', 'application/pdf');
+    expect($response->headers->get('content-disposition'))->toContain('quotation-report-');
+});
+
+test('admin can export customer report as pdf with filters', function () {
+    $admin = User::factory()->create([
+        'role' => 'ADMIN',
+        'status' => 'ACTIVE',
+    ]);
+
+    $company = createPdfTestCompany('PDF Test Co 4');
+
+    $response = $this->actingAs($admin)->get(route('reports.customers.pdf', [
+        'company_id' => $company->id,
+    ]));
+
+    $response->assertOk();
+    $response->assertHeader('content-type', 'application/pdf');
+    expect($response->headers->get('content-disposition'))->toContain('customer-report-');
+});

@@ -284,17 +284,33 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:reports.invoice.view')
         ->name('reports.invoices');
 
+    Route::get('/reports/invoices/pdf', [ReportController::class, 'exportInvoicePdf'])
+        ->middleware('permission:reports.invoice.view')
+        ->name('reports.invoices.pdf');
+
     Route::get('/reports/payments', [ReportController::class, 'paymentReport'])
         ->middleware('permission:reports.payment.view')
         ->name('reports.payments');
+
+    Route::get('/reports/payments/pdf', [ReportController::class, 'exportPaymentPdf'])
+        ->middleware('permission:reports.payment.view')
+        ->name('reports.payments.pdf');
 
     Route::get('/reports/quotations', [ReportController::class, 'quotationReport'])
         ->middleware('permission:reports.quotation.view')
         ->name('reports.quotations');
 
+    Route::get('/reports/quotations/pdf', [ReportController::class, 'exportQuotationPdf'])
+        ->middleware('permission:reports.quotation.view')
+        ->name('reports.quotations.pdf');
+
     Route::get('/reports/customers', [ReportController::class, 'customerReport'])
         ->middleware('permission:reports.customer.view')
         ->name('reports.customers');
+
+    Route::get('/reports/customers/pdf', [ReportController::class, 'exportCustomerPdf'])
+        ->middleware('permission:reports.customer.view')
+        ->name('reports.customers.pdf');
 
     /*
     |--------------------------------------------------------------------------
