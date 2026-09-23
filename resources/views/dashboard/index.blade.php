@@ -26,7 +26,7 @@
                 <h1>Dashboard</h1>
                 <p>
                     Welcome back,
-                    {{ explode(' ', auth()->user()->name)[0] }}!
+                    {{ explode(' ', auth()->user()->name)[0] }}!0
                 </p>
             </div>
 

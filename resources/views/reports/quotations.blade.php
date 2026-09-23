@@ -350,10 +350,10 @@
                     Export PDF
                 </a>
 
-                <button type="button" class="btn-export" onclick="alert('Export Excel feature is ready to be linked to your export engine.')">
+                <!-- <button type="button" class="btn-export" onclick="alert('Export Excel feature is ready to be linked to your export engine.')">
                     <i data-lucide="sheet"></i>
                     Export Excel
-                </button>
+                </button> -->
 
                 <button type="button" class="btn-export btn-print" onclick="window.print()">
                     <i data-lucide="printer"></i>
