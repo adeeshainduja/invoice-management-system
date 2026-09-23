@@ -1,41 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
+@section('title', 'Payments')
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('css/payments.css') }}">
+@endsection
 
-    <title>Payments</title>
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/dashboard.css') }}"
-    >
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/payments.css') }}"
-    >
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-
-<body>
-
-@include('partials.sidebar')
-
-
-<div class="page content-wrapper">
-
-    @include('partials.topbar')
-
-
-    <main>
-
+@section('content')
         {{-- HEADING --}}
         <div class="breadcrumb">
             <a href="{{ route('dashboard') }}">
@@ -665,15 +636,4 @@
             </div>
 
         </section>
-
-    </main>
-
-</div>
-
-
-<script>
-    lucide.createIcons();
-</script>
-
-</body>
-</html>
+@endsection

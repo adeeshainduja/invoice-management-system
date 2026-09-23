@@ -26,22 +26,6 @@ body {
     font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
-/* PAGE */
-
-.content-wrapper,
-.page {
-    margin-left: 260px;
-    width: calc(100% - 260px);
-    min-height: 100vh;
-    box-sizing: border-box;
-}
-
-
-/* CONTENT */
-
-main {
-    padding: 22px 28px 40px;
-}
 
 .breadcrumb {
     display: flex;

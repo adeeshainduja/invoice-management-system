@@ -1,18 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Invoice - {{ $invoice->invoice_number }}</title>
+@extends('layouts.app')
 
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+@section('title', 'Edit Invoice - ' . $invoice->invoice_number)
+
+@section('styles')
     <link rel="stylesheet" href="{{ asset('css/invoice-create.css') }}">
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
+@endsection
 
-<body>
-
-@include('partials.sidebar')
+@section('main_class', 'invoice-container')
 
 @php
     $currency = $company->currency ?? 'LKR';
@@ -51,12 +45,7 @@
     }
 @endphp
 
-<div class="page content-wrapper">
-
-    @include('partials.topbar')
-
-    <main class="invoice-container">
-
+@section('content')
         <div class="breadcrumb">
             <a href="{{ route('dashboard') }}">Home</a>
             <span>›</span>
@@ -537,11 +526,9 @@
                 </button>
             </div>
         </form>
+@endsection
 
-    </main>
-
-</div>
-
+@section('scripts')
 <script>
 let itemIndex = {{ count($oldItems) }};
 const defaultTax = @json((float) $defaultTax);
@@ -775,7 +762,6 @@ if (customerSelect) {
 
 updateCustomer();
 calculateTotals();
-lucide.createIcons();
 
 const invoiceForm = document.getElementById('invoiceForm');
 const invoiceMethod = document.getElementById('invoiceFormMethod');
@@ -792,6 +778,4 @@ if (invoiceForm && invoiceMethod) {
     });
 }
 </script>
-
-</body>
-</html>
+@endsection

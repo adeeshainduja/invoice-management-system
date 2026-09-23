@@ -18,18 +18,6 @@ body {
     font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
-.page,
-.content-wrapper {
-    margin-left: var(--sidebar-width);
-    width: calc(100% - var(--sidebar-width));
-    min-height: 100vh;
-}
-
-
-
-main {
-    padding: 24px 28px 40px;
-}
 
 .breadcrumb {
     display: flex;

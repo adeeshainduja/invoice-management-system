@@ -34,35 +34,7 @@ body {
 }
 
 
-/* =========================================================
-   MAIN PAGE - RESPONSIVE SIDEBAR ALIGNMENT
-========================================================= */
 
-.content-wrapper,
-.page {
-    margin-left: 260px;
-    width: calc(100% - 260px);
-    min-width: 0;
-    min-height: 100vh;
-    position: relative;
-    box-sizing: border-box;
-}
-
-
-
-
-
-/* =========================================================
-   MAIN CONTENT
-========================================================= */
-
-main {
-    width: 100%;
-
-    padding: 22px 28px 40px;
-
-    box-sizing: border-box;
-}
 
 
 /* =========================================================
