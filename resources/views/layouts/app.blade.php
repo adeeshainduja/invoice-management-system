@@ -17,7 +17,7 @@
 <div class="page content-wrapper">
     @include('partials.topbar')
 
-    <main class="container">
+    <main class="@yield('main_class')">
         @yield('content')
     </main>
 </div>

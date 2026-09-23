@@ -396,6 +396,63 @@ main {
     color: #64738e;
 }
 
+.dashboard-period-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.period-select {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #d8e1ec;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #071a42;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.period-select:focus {
+    border-color: #2f80ed;
+    box-shadow: 0 0 0 2px rgba(47, 128, 237, 0.15);
+}
+
+.btn-period-apply {
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 6px;
+    background: #1f73df;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.btn-period-apply:hover {
+    background: #185db5;
+}
+
+.btn-period-apply:active {
+    transform: scale(0.98);
+}
+
+.btn-period-apply:disabled,
+.btn-period-apply.loading {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
 .create-button {
     display: inline-flex;
     align-items: center;
@@ -764,10 +821,23 @@ td {
     .table-wrap table {
         min-width: 650px;
     }
-}
-
 /* Mobile Breakpoint: < 768px */
 @media (max-width: 768px) {
+    .heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .heading-right {
+        text-align: left;
+        width: 100%;
+    }
+
+    .dashboard-period-filter {
+        flex-wrap: wrap;
+        width: 100%;
+    }
 
     .stats,
     .bottom-stats {
