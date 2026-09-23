@@ -26,16 +26,16 @@
                 <h1>Dashboard</h1>
                 <p>
                     Welcome back,
-                    {{ explode(' ', auth()->user()->name)[0] }}! 🎉
+                    {{ explode(' ', auth()->user()->name)[0] }}!
                 </p>
             </div>
 
             <div class="heading-right">
                 <span>{{ now()->format('l, d F Y') }}</span>
 
-                <a href="{{ route('create-new') }}" class="create-button">
+                    <!--<a href="{{ route('create-new') }}" class="create-button">
                     + Create New
-                </a>
+                </a>  -->
             </div>
         </div>
 
