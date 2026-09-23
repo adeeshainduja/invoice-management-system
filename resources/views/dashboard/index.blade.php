@@ -1,32 +1,15 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
+@extends('layouts.app')
 
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
+@section('title', 'Dashboard')
 
-<body>
-
-@include('partials.sidebar')
-
-<div class="page content-wrapper">
-
-    @include('partials.topbar')
-
-
-    <main>
+@section('content')
 
         <div class="heading">
             <div>
                 <h1>Dashboard</h1>
                 <p>
                     Welcome back,
-                    {{ explode(' ', auth()->user()->name)[0] }}!0
+                    {{ explode(' ', auth()->user()->name)[0] }}!@
                 </p>
             </div>
 
@@ -312,14 +295,11 @@
 
         </section>
 
-    </main>
+@endsection
 
-</div>
-
-
+@section('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-lucide.createIcons();
-
 new Chart(document.getElementById('monthlyChart'), {
     type: 'bar',
     data: {
@@ -379,6 +359,4 @@ new Chart(document.getElementById('invoiceChart'), {
     }
 });
 </script>
-
-</body>
-</html>
+@endsection

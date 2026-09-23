@@ -131,8 +131,8 @@
                 </div>
 
                 <div>
-                    <strong>{{ $totalUsers }}</strong>
-                    <p>Total Users</p>
+                    <strong>{{ $totalCustomers }}</strong>
+                    <p>Total Customers</p>
                 </div>
 
             </div>

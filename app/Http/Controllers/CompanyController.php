@@ -42,6 +42,13 @@ class CompanyController extends Controller
                 $q->join('company_user', 'companies.id', '=', 'company_user.company_id')
                     ->where('company_user.user_id', $user->id);
             });
+        $totalCustomers = DB::table('customers')
+            ->whereIn(
+                'company_id',
+                (clone $baseCountQuery)
+                    ->select('companies.id')
+            )
+            ->count();
 
         return view('companies.index', [
             'companies' => $companies,
@@ -57,6 +64,8 @@ class CompanyController extends Controller
                 ->count(),
 
             'totalUsers' => DB::table('users')->count(),
+
+            'totalCustomers' => $totalCustomers,
 
             'companyList' => (clone $baseCountQuery)
                 ->where('companies.status', 'ACTIVE')
