@@ -1,14 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice Reports</title>
+@extends('layouts.app')
 
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+@section('title', 'Invoice Reports')
+
+@section('styles')
     <link rel="stylesheet" href="{{ asset('css/invoices.css') }}">
-    <script src="https://unpkg.com/lucide@latest"></script>
-
     <style>
         .invoice-report-stats {
             display: grid;
@@ -208,18 +203,9 @@
             }
         }
     </style>
-</head>
+@endsection
 
-<body>
-
-@include('partials.sidebar')
-
-<div class="page content-wrapper">
-
-    @include('partials.topbar')
-
-    <main>
-
+@section('content')
         {{-- BREADCRUMB --}}
         <div class="breadcrumb">
             <a href="{{ route('dashboard') }}">Home</a>
@@ -489,14 +475,4 @@
                 </span>
             </div>
         </section>
-
-    </main>
-
-</div>
-
-<script>
-    lucide.createIcons();
-</script>
-
-</body>
-</html>
+@endsection

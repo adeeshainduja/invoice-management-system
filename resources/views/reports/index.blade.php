@@ -1,13 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reports</title>
+@extends('layouts.app')
 
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
-    <script src="https://unpkg.com/lucide@latest"></script>
+@section('title', 'Reports')
 
+@section('styles')
     <style>
         .reports-stats-grid {
             display: grid;
@@ -186,18 +181,9 @@
 
         }
     </style>
-</head>
+@endsection
 
-<body>
-
-@include('partials.sidebar')
-
-<div class="page content-wrapper">
-
-    @include('partials.topbar')
-
-    <main>
-
+@section('content')
         <div class="heading">
             <div>
                 <h1>Reports</h1>
@@ -500,14 +486,4 @@
 
 
 </section>
-
-    </main>
-
-</div>
-
-<script>
-    lucide.createIcons();
-</script>
-
-</body>
-</html>
+@endsection
