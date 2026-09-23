@@ -13,23 +13,71 @@ use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
+function makeTestQuotation(array $attributes)
+{
+    return Quotation::create(array_merge([
+        'subtotal' => 1000,
+        'grand_total' => 1000,
+        'status' => 'DRAFT',
+        'company_snapshot' => ['name' => 'Acme Corp'],
+        'customer_snapshot' => ['name' => 'John Doe'],
+        'template_snapshot' => ['name' => 'Standard Invoice'],
+    ], $attributes));
+}
+
+function makeTestInvoice(array $attributes)
+{
+    return Invoice::create(array_merge([
+        'due_date' => '2026-09-30',
+        'subtotal' => 1000,
+        'grand_total' => 1000,
+        'amount_paid' => 0,
+        'balance_amount' => 1000,
+        'status' => 'ISSUED',
+        'company_snapshot' => ['name' => 'Acme Corp'],
+        'customer_snapshot' => ['name' => 'John Doe'],
+        'template_snapshot' => ['name' => 'Standard Invoice'],
+    ], $attributes));
+}
+
 beforeEach(function () {
     $this->admin = User::factory()->create([
         'role' => 'ADMIN',
         'status' => 'ACTIVE',
     ]);
 
-    $this->company = Company::factory()->create([
+    $this->company = Company::create([
+        'name' => 'Acme Corp',
+        'registration_number' => 'REG-12345',
+        'address_line_1' => '123 Main St',
+        'city' => 'Colombo',
+        'country' => 'Sri Lanka',
+        'phone' => '+94112345678',
+        'email' => 'acme@example.com',
+        'website' => 'https://acme.example.com',
+        'logo_path' => 'logos/acme.png',
+        'quotation_prefix' => 'QT-',
+        'invoice_prefix' => 'INV-',
         'status' => 'ACTIVE',
         'currency' => 'LKR',
     ]);
 
-    $this->template = CompanyTemplate::factory()->create([
+    $this->template = CompanyTemplate::create([
         'company_id' => $this->company->id,
+        'document_type' => 'INVOICE',
+        'template_name' => 'Standard Invoice',
+        'is_default' => true,
     ]);
 
-    $this->customer = Customer::factory()->create([
+    $this->customer = Customer::create([
         'company_id' => $this->company->id,
+        'customer_name' => 'John Doe',
+        'business_name' => 'Doe Enterprises',
+        'email' => 'john@example.com',
+        'address_line_1' => '456 Commercial Rd',
+        'city' => 'Colombo',
+        'country' => 'Sri Lanka',
+        'status' => 'ACTIVE',
         'created_at' => Carbon::parse('2026-09-15 10:00:00'),
     ]);
 });
@@ -52,26 +100,33 @@ test('dashboard defaults to current month and current year when no filter is pro
     Carbon::setTestNow('2026-09-23 12:00:00');
 
     // Create August quotation and September quotation
-    Quotation::factory()->create([
+    makeTestQuotation([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'quotation_number' => 'QT-001',
         'quotation_date' => '2026-08-15',
+        'grand_total' => 5000,
+        'subtotal' => 5000,
+        'status' => 'SENT',
         'created_by' => $this->admin->id,
     ]);
 
-    Quotation::factory()->create([
+    makeTestQuotation([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'quotation_number' => 'QT-002',
         'quotation_date' => '2026-09-10',
+        'grand_total' => 6000,
+        'subtotal' => 6000,
+        'status' => 'ACCEPTED',
         'created_by' => $this->admin->id,
     ]);
 
     $response = $this->actingAs($this->admin)->get(route('dashboard'));
 
     $response->assertOk();
-    // In view data, selectedMonth should be 9 and selectedYear should be 2026
     $response->assertViewHas('selectedMonth', 9);
     $response->assertViewHas('selectedYear', 2026);
     $response->assertViewHas('quotationCount', 1);
@@ -81,54 +136,67 @@ test('dashboard defaults to current month and current year when no filter is pro
 
 test('dashboard filters data for September 2026', function () {
     // Quotations
-    Quotation::factory()->create([
+    makeTestQuotation([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'quotation_number' => 'QT-SEP',
         'quotation_date' => '2026-09-05',
+        'grand_total' => 10000,
+        'subtotal' => 10000,
         'status' => 'ACCEPTED',
         'created_by' => $this->admin->id,
     ]);
 
-    Quotation::factory()->create([
+    makeTestQuotation([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'quotation_number' => 'QT-AUG',
         'quotation_date' => '2026-08-20',
+        'grand_total' => 8000,
+        'subtotal' => 8000,
         'status' => 'DRAFT',
         'created_by' => $this->admin->id,
     ]);
 
     // Invoices
-    $sepInvoice = Invoice::factory()->create([
+    $sepInvoice = makeTestInvoice([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'invoice_number' => 'INV-SEP',
         'invoice_date' => '2026-09-08',
-        'status' => 'PAID',
+        'due_date' => '2026-09-20',
+        'subtotal' => 15000,
         'grand_total' => 15000,
         'amount_paid' => 15000,
         'balance_amount' => 0,
+        'status' => 'PAID',
         'created_by' => $this->admin->id,
     ]);
 
-    Invoice::factory()->create([
+    makeTestInvoice([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'invoice_number' => 'INV-JUL',
         'invoice_date' => '2026-07-12',
-        'status' => 'ISSUED',
+        'due_date' => '2026-07-25',
+        'subtotal' => 8000,
         'grand_total' => 8000,
         'amount_paid' => 0,
         'balance_amount' => 8000,
+        'status' => 'ISSUED',
         'created_by' => $this->admin->id,
     ]);
 
     // Payment in September
-    Payment::factory()->create([
+    Payment::create([
         'invoice_id' => $sepInvoice->id,
         'payment_date' => '2026-09-12',
         'amount' => 15000,
+        'payment_method' => 'BANK_TRANSFER',
         'created_by' => $this->admin->id,
     ]);
 
@@ -148,20 +216,32 @@ test('dashboard filters data for September 2026', function () {
 
 test('dashboard yearly overview shows all 12 months when All Months is selected', function () {
     // Create invoices in March and September 2026
-    Invoice::factory()->create([
+    makeTestInvoice([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'invoice_number' => 'INV-MAR',
         'invoice_date' => '2026-03-10',
+        'due_date' => '2026-03-25',
+        'subtotal' => 12000,
+        'grand_total' => 12000,
+        'amount_paid' => 12000,
+        'balance_amount' => 0,
         'status' => 'PAID',
         'created_by' => $this->admin->id,
     ]);
 
-    Invoice::factory()->create([
+    makeTestInvoice([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'invoice_number' => 'INV-SEP-2',
         'invoice_date' => '2026-09-15',
+        'due_date' => '2026-09-30',
+        'subtotal' => 18000,
+        'grand_total' => 18000,
+        'amount_paid' => 18000,
+        'balance_amount' => 0,
         'status' => 'PAID',
         'created_by' => $this->admin->id,
     ]);
@@ -185,22 +265,26 @@ test('dashboard yearly overview shows all 12 months when All Months is selected'
 });
 
 test('dashboard filters only August 2026 records when August is selected', function () {
-    // August quotation
-    Quotation::factory()->create([
+    makeTestQuotation([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'quotation_number' => 'QT-AUG-1',
         'quotation_date' => '2026-08-10',
+        'grand_total' => 5000,
+        'subtotal' => 5000,
         'status' => 'DRAFT',
         'created_by' => $this->admin->id,
     ]);
 
-    // September quotation
-    Quotation::factory()->create([
+    makeTestQuotation([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'quotation_number' => 'QT-SEP-1',
         'quotation_date' => '2026-09-10',
+        'grand_total' => 7000,
+        'subtotal' => 7000,
         'status' => 'DRAFT',
         'created_by' => $this->admin->id,
     ]);
@@ -217,28 +301,34 @@ test('dashboard filters only August 2026 records when August is selected', funct
 });
 
 test('dashboard handles AJAX request and returns dynamic JSON payload', function () {
-    Quotation::factory()->create([
+    makeTestQuotation([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'quotation_number' => 'QT-AJAX',
         'quotation_date' => '2026-09-10',
+        'grand_total' => 25000,
+        'subtotal' => 25000,
         'status' => 'ACCEPTED',
         'created_by' => $this->admin->id,
     ]);
 
-    $invoice = Invoice::factory()->create([
+    $invoice = makeTestInvoice([
         'company_id' => $this->company->id,
         'customer_id' => $this->customer->id,
         'template_id' => $this->template->id,
+        'invoice_number' => 'INV-AJAX',
         'invoice_date' => '2026-09-14',
-        'status' => 'PAID',
+        'due_date' => '2026-09-28',
+        'subtotal' => 20000,
         'grand_total' => 20000,
         'amount_paid' => 20000,
         'balance_amount' => 0,
+        'status' => 'PAID',
         'created_by' => $this->admin->id,
     ]);
 
-    Payment::factory()->create([
+    Payment::create([
         'invoice_id' => $invoice->id,
         'payment_date' => '2026-09-14',
         'amount' => 20000,
