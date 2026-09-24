@@ -999,10 +999,7 @@ class QuotationController extends Controller
             )
             ->first();
 
-        $isVatEnabled = isset($quotation->vat_enabled)
-            ? (bool) $quotation->vat_enabled
-            : ((float) ($quotation->vat_amount ?? $quotation->tax_amount ?? 0) > 0);
-        $templateView = $isVatEnabled ? 'pdf.quotations.tax-quotation' : 'pdf.quotations.normal';
+        $templateView = 'pdf.quotations.normal';
 
         if (! $customer && ! empty($quotation->customer_snapshot)) {
             $customer = json_decode($quotation->customer_snapshot);
