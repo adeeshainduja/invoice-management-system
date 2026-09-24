@@ -88,6 +88,7 @@ class TemplateResolver
                 if (isset($company->id)) {
                     $defaultCustom = CompanyTemplate::where('company_id', $company->id)
                         ->where('document_type', 'INVOICE')
+                        ->where('is_active', true)
                         ->where('is_default', true)
                         ->first();
 
@@ -140,6 +141,7 @@ class TemplateResolver
             if (isset($company->id)) {
                 $defaultCustom = CompanyTemplate::where('company_id', $company->id)
                     ->where('document_type', 'QUOTATION')
+                    ->where('is_active', true)
                     ->where('is_default', true)
                     ->first();
 
@@ -267,14 +269,16 @@ class TemplateResolver
 
         if ($companyId) {
             $ownTemplates = CompanyTemplate::where('company_id', $companyId)
-                ->where('document_type', 'QUOTATION')
+                ->whereIn('document_type', ['QUOTATION', 'BOTH'])
                 ->where('is_system', false)
+                ->where('is_active', true)
                 ->orderBy('template_name')
                 ->get();
 
             $otherTemplates = CompanyTemplate::where('is_system', false)
-                ->where('document_type', 'QUOTATION')
+                ->whereIn('document_type', ['QUOTATION', 'BOTH'])
                 ->where('company_id', '!=', $companyId)
+                ->where('is_active', true)
                 ->orderBy('template_name')
                 ->get()
                 ->unique('template_name')
@@ -285,7 +289,8 @@ class TemplateResolver
             $custom = $ownTemplates->concat($otherTemplates);
         } else {
             $custom = CompanyTemplate::where('is_system', false)
-                ->where('document_type', 'QUOTATION')
+                ->whereIn('document_type', ['QUOTATION', 'BOTH'])
+                ->where('is_active', true)
                 ->orderBy('template_name')
                 ->get()
                 ->unique('template_name')
@@ -305,14 +310,16 @@ class TemplateResolver
 
         if ($companyId) {
             $ownTemplates = CompanyTemplate::where('company_id', $companyId)
-                ->where('document_type', 'INVOICE')
+                ->whereIn('document_type', ['INVOICE', 'BOTH'])
                 ->where('is_system', false)
+                ->where('is_active', true)
                 ->orderBy('template_name')
                 ->get();
 
             $otherTemplates = CompanyTemplate::where('is_system', false)
-                ->where('document_type', 'INVOICE')
+                ->whereIn('document_type', ['INVOICE', 'BOTH'])
                 ->where('company_id', '!=', $companyId)
+                ->where('is_active', true)
                 ->orderBy('template_name')
                 ->get()
                 ->unique('template_name')
@@ -323,7 +330,8 @@ class TemplateResolver
             $custom = $ownTemplates->concat($otherTemplates);
         } else {
             $custom = CompanyTemplate::where('is_system', false)
-                ->where('document_type', 'INVOICE')
+                ->whereIn('document_type', ['INVOICE', 'BOTH'])
+                ->where('is_active', true)
                 ->orderBy('template_name')
                 ->get()
                 ->unique('template_name')

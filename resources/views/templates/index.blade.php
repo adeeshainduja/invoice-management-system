@@ -384,7 +384,13 @@
                                         Preview
                                     </a>
 
-                                    @if(!$template->is_system)
+                                    @php
+                                        $isSystemTemplate = $template->is_system
+                                            || $template->system_key !== null
+                                            || in_array($template->template_name, ['Standard Template', 'VAT Registered Company - Tax Template']);
+                                    @endphp
+
+                                    @if(!$isSystemTemplate)
                                         <a
                                             href="{{ route('templates.edit', $template->id) }}"
                                             class="edit-template-btn"
@@ -394,6 +400,16 @@
                                             <i data-lucide="edit-3"></i>
                                             Edit
                                         </a>
+
+                                        <button
+                                            type="button"
+                                            class="delete-template-btn"
+                                            onclick="event.stopPropagation(); openDeactivateModal({{ $template->id }}, '{{ addslashes($template->template_name) }}')"
+                                            title="Deactivate Template"
+                                        >
+                                            <i data-lucide="trash-2"></i>
+                                            Delete
+                                        </button>
                                     @endif
                                 </div>
                             </td>
@@ -473,10 +489,77 @@
 
 </div>
 
+{{-- DEACTIVATE TEMPLATE CONFIRMATION MODAL --}}
+<div id="deactivateModal" class="deactivate-modal-overlay" style="display: none;">
+    <div class="deactivate-modal-card">
+        <div class="deactivate-modal-header">
+            <div class="deactivate-modal-icon">
+                <i data-lucide="alert-triangle"></i>
+            </div>
+            <div>
+                <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #0f172a;">Deactivate this template?</h3>
+                <p id="deactivateTemplateName" style="margin: 4px 0 0; font-size: 13px; color: #64748b; font-weight: 600;"></p>
+            </div>
+        </div>
+
+        <div class="deactivate-modal-body">
+            <p style="margin: 0; font-size: 14px; color: #475569; line-height: 1.5;">
+                This template will no longer be available for new documents, but existing documents using it will remain unchanged.
+            </p>
+        </div>
+
+        <form id="deactivateForm" method="POST" action="">
+            @csrf
+            @method('DELETE')
+            <div class="deactivate-modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeDeactivateModal()">
+                    Cancel
+                </button>
+                <button type="submit" class="btn-deactivate">
+                    Deactivate
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <script>
 
     lucide.createIcons();
+
+    function openDeactivateModal(id, name) {
+        const modal = document.getElementById('deactivateModal');
+        const form = document.getElementById('deactivateForm');
+        const nameEl = document.getElementById('deactivateTemplateName');
+
+        form.action = '{{ url('templates') }}/' + id;
+        if (nameEl) {
+            nameEl.textContent = name;
+        }
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    }
+
+    function closeDeactivateModal() {
+        const modal = document.getElementById('deactivateModal');
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    window.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeDeactivateModal();
+        }
+    });
+
+    document.getElementById('deactivateModal')?.addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeDeactivateModal();
+        }
+    });
 
 </script>
 

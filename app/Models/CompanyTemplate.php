@@ -25,6 +25,7 @@ class CompanyTemplate extends Model
         'is_default',
         'is_system',
         'system_key',
+        'is_active',
     ];
 
     protected $casts = [
@@ -35,7 +36,13 @@ class CompanyTemplate extends Model
         'template_config' => 'array',
         'is_default' => 'boolean',
         'is_system' => 'boolean',
+        'is_active' => 'boolean',
     ];
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
 
     public function scopeSystem($query)
     {

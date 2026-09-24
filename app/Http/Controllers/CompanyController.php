@@ -158,7 +158,7 @@ class CompanyController extends Controller
             $assignedQId = null;
             if ($quotationTemplateId) {
                 $qTemplate = DB::table('company_templates')->where('id', $quotationTemplateId)->first();
-                if ($qTemplate && in_array($qTemplate->document_type, ['QUOTATION', 'BOTH'])) {
+                if ($qTemplate && in_array($qTemplate->document_type, ['QUOTATION', 'BOTH']) && ($qTemplate->is_system || $qTemplate->is_active)) {
                     if ($qTemplate->is_system || $qTemplate->company_id === null || $qTemplate->company_id == $companyId) {
                         $assignedQId = $qTemplate->id;
                     } elseif (! $qTemplate->is_system) {
@@ -178,6 +178,7 @@ class CompanyController extends Controller
                             'is_default' => 1,
                             'is_system' => 0,
                             'system_key' => null,
+                            'is_active' => 1,
                             'created_at' => now(),
                             'updated_at' => now(),
                         ]);
@@ -192,7 +193,7 @@ class CompanyController extends Controller
             $assignedIId = null;
             if ($invoiceTemplateId) {
                 $iTemplate = DB::table('company_templates')->where('id', $invoiceTemplateId)->first();
-                if ($iTemplate && in_array($iTemplate->document_type, ['INVOICE', 'BOTH'])) {
+                if ($iTemplate && in_array($iTemplate->document_type, ['INVOICE', 'BOTH']) && ($iTemplate->is_system || $iTemplate->is_active)) {
                     if ($iTemplate->is_system || $iTemplate->company_id === null || $iTemplate->company_id == $companyId) {
                         $assignedIId = $iTemplate->id;
                     } elseif (! $iTemplate->is_system) {
@@ -212,6 +213,7 @@ class CompanyController extends Controller
                             'is_default' => 1,
                             'is_system' => 0,
                             'system_key' => null,
+                            'is_active' => 1,
                             'created_at' => now(),
                             'updated_at' => now(),
                         ]);
@@ -312,9 +314,9 @@ class CompanyController extends Controller
         // Validate template assignment server-side
         if ($quotationTemplateId) {
             $chosenQTemplate = DB::table('company_templates')->where('id', $quotationTemplateId)->first();
-            if (! $chosenQTemplate || ! in_array($chosenQTemplate->document_type, ['QUOTATION', 'BOTH'])) {
+            if (! $chosenQTemplate || ! in_array($chosenQTemplate->document_type, ['QUOTATION', 'BOTH']) || (! $chosenQTemplate->is_system && ! $chosenQTemplate->is_active)) {
                 throw ValidationException::withMessages([
-                    'quotation_template_id' => 'The selected quotation template is invalid.',
+                    'quotation_template_id' => 'The selected quotation template is invalid or inactive.',
                 ]);
             }
 
@@ -344,6 +346,7 @@ class CompanyController extends Controller
                         'is_default' => 1,
                         'is_system' => 0,
                         'system_key' => null,
+                        'is_active' => 1,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
@@ -353,9 +356,9 @@ class CompanyController extends Controller
 
         if ($invoiceTemplateId) {
             $chosenITemplate = DB::table('company_templates')->where('id', $invoiceTemplateId)->first();
-            if (! $chosenITemplate || ! in_array($chosenITemplate->document_type, ['INVOICE', 'BOTH'])) {
+            if (! $chosenITemplate || ! in_array($chosenITemplate->document_type, ['INVOICE', 'BOTH']) || (! $chosenITemplate->is_system && ! $chosenITemplate->is_active)) {
                 throw ValidationException::withMessages([
-                    'invoice_template_id' => 'The selected invoice template is invalid.',
+                    'invoice_template_id' => 'The selected invoice template is invalid or inactive.',
                 ]);
             }
 
@@ -384,6 +387,7 @@ class CompanyController extends Controller
                         'is_default' => 1,
                         'is_system' => 0,
                         'system_key' => null,
+                        'is_active' => 1,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);

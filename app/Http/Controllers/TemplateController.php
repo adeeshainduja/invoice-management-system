@@ -40,7 +40,8 @@ class TemplateController extends Controller
                 if ($companyId) {
                     $query->orWhere(function ($q) use ($companyId) {
                         $q->where('company_templates.is_system', false)
-                            ->where('company_templates.company_id', $companyId);
+                            ->where('company_templates.company_id', $companyId)
+                            ->where('company_templates.is_active', true);
                     });
                 }
             })
@@ -235,6 +236,8 @@ class TemplateController extends Controller
 
                     'is_default' => $isDefault ? 1 : 0,
 
+                    'is_active' => 1,
+
                     'created_at' => now(),
 
                     'updated_at' => now(),
@@ -352,7 +355,15 @@ class TemplateController extends Controller
         abort_if(! $template, 404, 'Template not found.');
 
         // Server-side protection: System templates cannot be edited
-        abort_if($template->is_system || $template->system_key !== null, 403, 'System templates cannot be edited.');
+        abort_if(
+            $template->is_system
+            || $template->system_key !== null
+            || in_array($template->template_name, ['Standard Template', 'VAT Registered Company - Tax Template']),
+            403,
+            'System templates cannot be edited.'
+        );
+
+        abort_if(! ($template->is_active ?? true), 404, 'Template is deactivated.');
 
         if ($template->company_id) {
             abort_if(! $user->isAdmin() && ! $user->hasCompanyAccess($template->company_id), 403, 'Unauthorized company access.');
@@ -399,7 +410,15 @@ class TemplateController extends Controller
         abort_if(! $template, 404, 'Template not found.');
 
         // Server-side protection: System templates cannot be edited
-        abort_if($template->is_system || $template->system_key !== null, 403, 'System templates cannot be edited.');
+        abort_if(
+            $template->is_system
+            || $template->system_key !== null
+            || in_array($template->template_name, ['Standard Template', 'VAT Registered Company - Tax Template']),
+            403,
+            'System templates cannot be edited.'
+        );
+
+        abort_if(! ($template->is_active ?? true), 404, 'Template is deactivated.');
 
         if ($template->company_id) {
             abort_if(! $user->isAdmin() && ! $user->hasCompanyAccess($template->company_id), 403, 'Unauthorized company access.');
@@ -502,8 +521,14 @@ class TemplateController extends Controller
         $template = DB::table('company_templates')->where('id', $id)->first();
         abort_if(! $template, 404, 'Template not found.');
 
-        // Server-side protection: System templates cannot be deleted
-        abort_if($template->is_system || $template->system_key !== null, 403, 'System templates cannot be deleted.');
+        // Server-side protection: System templates cannot be deactivated or deleted
+        abort_if(
+            $template->is_system
+            || $template->system_key !== null
+            || in_array($template->template_name, ['Standard Template', 'VAT Registered Company - Tax Template']),
+            403,
+            'System templates cannot be deactivated or deleted.'
+        );
 
         if ($template->company_id) {
             abort_if(! $user->isAdmin() && ! $user->hasCompanyAccess($template->company_id), 403, 'Unauthorized company access.');
@@ -511,18 +536,23 @@ class TemplateController extends Controller
             abort_if(! $user->isAdmin(), 403, 'Administrator access required.');
         }
 
-        DB::table('company_templates')->where('id', $id)->delete();
+        // Deactivate the template without physically deleting the database record
+        DB::table('company_templates')->where('id', $id)->update([
+            'is_active' => false,
+            'is_default' => 0,
+            'updated_at' => now(),
+        ]);
 
         ActivityLogger::log(
-            'DELETE',
+            'DEACTIVATE',
             'Template',
             $id,
             $template->company_id,
-            ['template_name' => $template->template_name],
-            null
+            ['template_name' => $template->template_name, 'is_active' => true],
+            ['is_active' => false]
         );
 
         return redirect()->route('templates.index', ['company_id' => $template->company_id])
-            ->with('success', 'Template deleted successfully.');
+            ->with('success', 'Template deactivated successfully.');
     }
 }
