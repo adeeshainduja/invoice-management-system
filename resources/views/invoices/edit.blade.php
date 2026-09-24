@@ -176,50 +176,49 @@
                             <label>Template *</label>
                             @if($isVatEnabled)
                                 @php
+                                    $vatTaxTemplate = \App\Services\TemplateResolver::getVatTaxTemplate();
                                     $defaultTemplateId = old('template_id', $invoice->template_id)
-                                        ?: optional($templates->firstWhere('template_name', 'Tax Invoice Template'))->id
-                                        ?: optional($templates->firstWhere('is_default', 1))->id
-                                        ?: optional($templates->first())->id;
+                                        ?: optional($vatTaxTemplate)->id;
                                 @endphp
                                 <input type="hidden" name="template_id" value="{{ $defaultTemplateId }}">
                                 <select disabled class="form-control" style="background-color: #f3f4f6; cursor: not-allowed; color: #374151;">
-                                    <option selected>Tax Invoice Template</option>
+                                    <option selected>VAT Registered Company - Tax Template</option>
                                 </select>
                                 <p style="margin-top: 5px; font-size: 12px; color: #059669; font-weight: 500; display: flex; align-items: center; gap: 4px;">
                                     <i data-lucide="info" style="width: 14px; height: 14px;"></i>
                                     VAT registered company - Tax template automatically applied
                                 </p>
-                            @elseif(!auth()->user()->isAdmin())
-                                @php
-                                    $userAssignedTemplate = auth()->user()->getAssignedInvoiceTemplate($invoice->company_id);
-                                    $lockedTemplateId = old('template_id', $invoice->template_id)
-                                        ?: optional($userAssignedTemplate)->id
-                                        ?: optional($templates->firstWhere('is_default', 1))->id
-                                        ?: optional($templates->first())->id;
-                                    $lockedTemplateName = optional($templates->firstWhere('id', $lockedTemplateId))->template_name
-                                        ?: optional($userAssignedTemplate)->template_name
-                                        ?: 'Modern Invoice Template';
-                                @endphp
-                                <input type="hidden" name="template_id" value="{{ $lockedTemplateId }}">
-                                <select disabled class="form-control" style="background-color: #f3f4f6; cursor: not-allowed; color: #374151;">
-                                    <option selected>{{ $lockedTemplateName }} (Assigned)</option>
-                                </select>
-                                <p style="margin-top: 5px; font-size: 12px; color: #2563eb; font-weight: 500; display: flex; align-items: center; gap: 4px;">
-                                    <i data-lucide="lock" style="width: 14px; height: 14px;"></i>
-                                    Template assigned by administrator
-                                </p>
                             @else
-                                <select name="template_id" required>
-                                    <option value="">Select Template</option>
-                                    @foreach($templates as $tmpl)
-                                        <option
-                                            value="{{ $tmpl->id }}"
-                                            {{ old('template_id', $invoice->template_id) == $tmpl->id ? 'selected' : '' }}
-                                        >
-                                            {{ $tmpl->template_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                @php
+                                    $resolvedTpl = $company ? \App\Services\TemplateResolver::resolve($company, 'INVOICE', $invoice) : null;
+                                    $defaultTemplateId = old('template_id', $invoice->template_id) ?: optional($resolvedTpl)->id;
+                                @endphp
+                                @if(!auth()->user()->isAdmin())
+                                    @php
+                                        $lockedTemplateName = optional($templates->firstWhere('id', $defaultTemplateId))->template_name
+                                            ?? (optional($resolvedTpl)->template_name ?? 'Standard Template');
+                                    @endphp
+                                    <input type="hidden" name="template_id" value="{{ $defaultTemplateId }}">
+                                    <select disabled class="form-control" style="background-color: #f3f4f6; cursor: not-allowed; color: #374151;">
+                                        <option selected>{{ $lockedTemplateName }} (Assigned)</option>
+                                    </select>
+                                    <p style="margin-top: 5px; font-size: 12px; color: #2563eb; font-weight: 500; display: flex; align-items: center; gap: 4px;">
+                                        <i data-lucide="lock" style="width: 14px; height: 14px;"></i>
+                                        Template assigned to company
+                                    </p>
+                                @else
+                                    <select name="template_id" required>
+                                        <option value="">Select Template</option>
+                                        @foreach($templates as $tmpl)
+                                            <option
+                                                value="{{ $tmpl->id }}"
+                                                {{ $defaultTemplateId == $tmpl->id ? 'selected' : '' }}
+                                            >
+                                                {{ $tmpl->template_name }} {{ $tmpl->is_system ? '— System' : '— Custom' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                @endif
                             @endif
                         </div>
 

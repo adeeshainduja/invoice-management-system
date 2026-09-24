@@ -12,9 +12,7 @@
     $currency = $company->currency ?? 'LKR';
     $isVatEnabled = (bool) ($company && ($company->vat_enabled ?? $company->vat_registered));
 
-    $defaultTax = $isVatEnabled
-        ? ($company->tax_percentage ?? $company->vat_percentage ?? 0)
-        : 0;
+    $defaultTax = (float) ($company->tax_percentage ?? $company->vat_percentage ?? 0);
 
     // Determine the items to show: old() → quotation prefill → blank row
     $oldItems = old('items');
@@ -191,64 +189,7 @@
                             @endif
                         </div>
 
-                        <div>
-                            <label>Template *</label>
 
-                            @if($isVatEnabled)
-                                @php
-                                    $defaultTemplateId = old('template_id')
-                                        ?: optional($templates->firstWhere('template_name', 'Tax Invoice Template'))->id
-                                        ?: optional($templates->firstWhere('is_default', 1))->id
-                                        ?: optional($templates->first())->id;
-                                @endphp
-                                <input type="hidden" name="template_id" value="{{ $defaultTemplateId }}">
-                                <select disabled class="form-control" style="background-color: #f3f4f6; cursor: not-allowed; color: #374151;">
-                                    <option selected>Tax Invoice Template</option>
-                                </select>
-                                <p style="margin-top: 5px; font-size: 12px; color: #059669; font-weight: 500; display: flex; align-items: center; gap: 4px;">
-                                    <i data-lucide="info" style="width: 14px; height: 14px;"></i>
-                                    VAT registered company - Tax template automatically applied
-                                </p>
-                            @elseif(!auth()->user()->isAdmin())
-                                @php
-                                    $userAssignedTemplate = auth()->user()->getAssignedInvoiceTemplate($companyId);
-                                    $lockedTemplateId = old('template_id')
-                                        ?: optional($userAssignedTemplate)->id
-                                        ?: optional($templates->firstWhere('is_default', 1))->id
-                                        ?: optional($templates->first())->id;
-                                    $lockedTemplateName = optional($userAssignedTemplate)->template_name
-                                        ?: optional($templates->firstWhere('is_default', 1))->template_name
-                                        ?: optional($templates->first())->template_name
-                                        ?: 'Modern Invoice Template';
-                                @endphp
-                                <input type="hidden" name="template_id" value="{{ $lockedTemplateId }}">
-                                <select disabled class="form-control" style="background-color: #f3f4f6; cursor: not-allowed; color: #374151;">
-                                    <option selected>{{ $lockedTemplateName }} (Assigned)</option>
-                                </select>
-                                <p style="margin-top: 5px; font-size: 12px; color: #2563eb; font-weight: 500; display: flex; align-items: center; gap: 4px;">
-                                    <i data-lucide="lock" style="width: 14px; height: 14px;"></i>
-                                    Template assigned by administrator
-                                </p>
-                            @else
-                                <select name="template_id" required>
-                                    <option value="">Select Template</option>
-
-                                    @foreach($templates as $template)
-                                        <option
-                                            value="{{ $template->id }}"
-                                            {{ old(
-                                                'template_id',
-                                                optional(
-                                                    $templates->firstWhere('is_default', 1)
-                                                )->id
-                                            ) == $template->id ? 'selected' : '' }}
-                                        >
-                                            {{ $template->template_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            @endif
-                        </div>
 
                         <div>
                             <label>Invoice Date *</label>
