@@ -271,6 +271,39 @@
     height: 15px;
 }
 
+.edit-template-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 1px solid #d3deea;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #475569;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.edit-template-btn:hover {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.edit-template-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.template-actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .no-value,
 .not-default {
     color: #94a3b8;
