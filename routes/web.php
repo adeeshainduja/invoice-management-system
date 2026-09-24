@@ -278,6 +278,21 @@ Route::middleware('auth')->group(function () {
         ->middleware('permission:templates.view')
         ->name('templates.show');
 
+    Route::get('/templates/{id}/edit', [TemplateController::class, 'edit'])
+        ->whereNumber('id')
+        ->middleware('permission:templates.edit')
+        ->name('templates.edit');
+
+    Route::put('/templates/{id}', [TemplateController::class, 'update'])
+        ->whereNumber('id')
+        ->middleware('permission:templates.edit')
+        ->name('templates.update');
+
+    Route::delete('/templates/{id}', [TemplateController::class, 'destroy'])
+        ->whereNumber('id')
+        ->middleware('permission:templates.delete')
+        ->name('templates.destroy');
+
     /*
     |--------------------------------------------------------------------------
     | Reports
