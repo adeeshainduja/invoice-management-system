@@ -211,6 +211,10 @@
                         </th>
 
                         <th>
+                            Type
+                        </th>
+
+                        <th>
                             Logo
                         </th>
 
@@ -227,7 +231,7 @@
                         </th>
 
                         <th>
-                            Default
+                            Default / Rule
                         </th>
 
                         <th>
@@ -288,162 +292,111 @@
 
                             {{-- DOCUMENT TYPE --}}
                             <td>
-
-                                <span
-                                    class="document-type {{
-                                        strtolower(
-                                            $template->document_type
-                                        )
-                                    }}"
-                                >
-
-                                    {{
-                                        ucfirst(
-                                            strtolower(
-                                                $template->document_type
-                                            )
-                                        )
-                                    }}
-
-                                </span>
-
+                                @if($template->document_type === 'BOTH')
+                                    <span class="document-type quotation">Quotation</span> / <span class="document-type invoice">Invoice</span>
+                                @else
+                                    <span class="document-type {{ strtolower($template->document_type) }}">
+                                        {{ ucfirst(strtolower($template->document_type)) }}
+                                    </span>
+                                @endif
                             </td>
 
-
+                            {{-- TYPE --}}
+                            <td>
+                                @if($template->is_system)
+                                    <span style="display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; background: #e0f2fe; color: #0284c7; letter-spacing: 0.3px;">
+                                        System
+                                    </span>
+                                @else
+                                    <span style="display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; background: #f1f5f9; color: #475569; letter-spacing: 0.3px;">
+                                        Custom
+                                    </span>
+                                @endif
+                            </td>
 
                             {{-- LOGO --}}
                             <td>
-
                                 @if($template->show_logo)
-
-                                    <i
-                                        data-lucide="check"
-                                        class="yes-icon"
-                                    ></i>
-
+                                    <i data-lucide="check" class="yes-icon"></i>
                                 @else
-
-                                    <span class="no-value">
-                                        -
-                                    </span>
-
+                                    <span class="no-value">-</span>
                                 @endif
-
                             </td>
-
-
 
                             {{-- BANK --}}
                             <td>
-
                                 @if($template->show_bank_details)
-
-                                    <i
-                                        data-lucide="check"
-                                        class="yes-icon"
-                                    ></i>
-
+                                    <i data-lucide="check" class="yes-icon"></i>
                                 @else
-
-                                    <span class="no-value">
-                                        -
-                                    </span>
-
+                                    <span class="no-value">-</span>
                                 @endif
-
                             </td>
-
-
 
                             {{-- VAT --}}
                             <td>
-
                                 @if($template->show_vat)
-
-                                    <i
-                                        data-lucide="check"
-                                        class="yes-icon"
-                                    ></i>
-
+                                    <i data-lucide="check" class="yes-icon"></i>
                                 @else
-
-                                    <span class="no-value">
-                                        -
-                                    </span>
-
+                                    <span class="no-value">-</span>
                                 @endif
-
                             </td>
-
-
 
                             {{-- SIGNATURE --}}
                             <td>
-
                                 @if($template->show_signature)
-
-                                    <i
-                                        data-lucide="check"
-                                        class="yes-icon"
-                                    ></i>
-
+                                    <i data-lucide="check" class="yes-icon"></i>
                                 @else
-
-                                    <span class="no-value">
-                                        -
-                                    </span>
-
+                                    <span class="no-value">-</span>
                                 @endif
-
                             </td>
 
-
-
-                            {{-- DEFAULT --}}
+                            {{-- DEFAULT / RULE --}}
                             <td>
-
-                                @if($template->is_default)
-
-                                    <span class="default-badge">
-
-                                        Default
-
+                                @if($template->system_key === 'STANDARD')
+                                    <span style="display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #f8fafc; color: #334155; border: 1px solid #cbd5e1;">
+                                        Fallback
                                     </span>
-
+                                @elseif($template->system_key === 'VAT_TAX')
+                                    <span style="display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
+                                        VAT Priority
+                                    </span>
+                                @elseif($template->is_default)
+                                    <span class="default-badge">
+                                        Default
+                                    </span>
                                 @else
-
                                     <span class="not-default">
                                         -
                                     </span>
-
                                 @endif
-
                             </td>
-
-
 
                             {{-- ACTION --}}
                             <td>
+                                <div class="template-actions-cell">
+                                    <a
+                                        href="{{ route('templates.show', $template->id) }}"
+                                        class="preview-template-btn"
+                                        onclick="event.stopPropagation()"
+                                        title="Preview Template"
+                                    >
+                                        <i data-lucide="eye"></i>
+                                        Preview
+                                    </a>
 
-                                <a
-                                    href="{{ route(
-                                        'templates.show',
-                                        $template->id
-                                    ) }}"
-                                    class="preview-template-btn"
-                                    onclick="event.stopPropagation()"
-                                    title="Preview Template"
-                                >
-
-                                    <i data-lucide="eye"></i>
-
-                                    Preview
-
-                                </a>
-
+                                    @if(!$template->is_system)
+                                        <a
+                                            href="{{ route('templates.edit', $template->id) }}"
+                                            class="edit-template-btn"
+                                            onclick="event.stopPropagation()"
+                                            title="Edit Template"
+                                        >
+                                            <i data-lucide="edit-3"></i>
+                                            Edit
+                                        </a>
+                                    @endif
+                                </div>
                             </td>
-
-
                         </tr>
 
 
