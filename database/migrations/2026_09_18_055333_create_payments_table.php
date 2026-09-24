@@ -24,7 +24,7 @@ return new class extends Migration
                 'BANK_TRANSFER',
                 'CARD',
                 'CHEQUE',
-                'OTHER'
+                'OTHER',
             ]);
 
             $table->string('reference')->nullable();

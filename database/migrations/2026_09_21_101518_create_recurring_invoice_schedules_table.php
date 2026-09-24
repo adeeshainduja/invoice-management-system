@@ -19,7 +19,7 @@ return new class extends Migration
                 'WEEKLY',
                 'MONTHLY',
                 'QUARTERLY',
-                'YEARLY'
+                'YEARLY',
             ]);
 
             $table->date('next_run_date');
@@ -31,7 +31,7 @@ return new class extends Migration
 
             $table->enum('status', [
                 'ACTIVE',
-                'INACTIVE'
+                'INACTIVE',
             ])->default('ACTIVE');
 
             $table->date('last_run_date')->nullable();

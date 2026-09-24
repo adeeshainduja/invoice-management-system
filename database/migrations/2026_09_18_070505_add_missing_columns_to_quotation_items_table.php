@@ -37,7 +37,7 @@ return new class extends Migration
             $table->enum('discount_type', [
                 'NONE',
                 'PERCENTAGE',
-                'FIXED'
+                'FIXED',
             ])->after('unit_price');
 
             $table->decimal('discount_value', 15, 2)

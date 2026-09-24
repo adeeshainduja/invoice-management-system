@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasTable('permissions')) {
+        if (! Schema::hasTable('permissions')) {
 
             Schema::create('permissions', function (Blueprint $table) {
                 $table->id();
@@ -19,7 +19,7 @@ return new class extends Migration
             });
         }
 
-        if (!Schema::hasTable('permission_user')) {
+        if (! Schema::hasTable('permission_user')) {
 
             Schema::create('permission_user', function (Blueprint $table) {
                 $table->foreignId('user_id')
@@ -30,7 +30,7 @@ return new class extends Migration
 
                 $table->primary([
                     'user_id',
-                    'permission_id'
+                    'permission_id',
                 ]);
             });
         }

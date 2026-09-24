@@ -40,7 +40,7 @@ return new class extends Migration
             $table->enum('discount_type', [
                 'NONE',
                 'PERCENTAGE',
-                'FIXED'
+                'FIXED',
             ])->default('NONE');
 
             $table->decimal('discount_value', 15, 2)->default(0);
@@ -63,7 +63,7 @@ return new class extends Migration
                 'PARTIALLY_PAID',
                 'PAID',
                 'OVERDUE',
-                'CANCELLED'
+                'CANCELLED',
             ])->default('DRAFT');
 
             // Additional information

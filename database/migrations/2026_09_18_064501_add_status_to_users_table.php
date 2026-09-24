@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table) {
             $table->enum('status', [
                 'ACTIVE',
-                'INACTIVE'
+                'INACTIVE',
             ])->default('ACTIVE')->after('password');
         });
     }
