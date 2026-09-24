@@ -3,8 +3,8 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
 class RecurringInvoiceCreated extends Notification
 {
@@ -23,21 +23,21 @@ class RecurringInvoiceCreated extends Notification
     {
         return (new MailMessage)
             ->subject('Scheduled Invoice Created')
-            ->greeting('Hello ' . $notifiable->name)
+            ->greeting('Hello '.$notifiable->name)
             ->line(
                 'A scheduled invoice has been created automatically.'
             )
             ->line(
-                'Invoice: ' . $this->invoice->invoice_number
+                'Invoice: '.$this->invoice->invoice_number
             )
             ->line(
-                'Amount: ' .
+                'Amount: '.
                 number_format($this->invoice->grand_total, 2)
             )
             ->action(
                 'View Invoices',
                 route('invoices.index', [
-                    'company_id' => $this->invoice->company_id
+                    'company_id' => $this->invoice->company_id,
                 ])
             );
     }
@@ -46,8 +46,7 @@ class RecurringInvoiceCreated extends Notification
     {
         return [
             'title' => 'Scheduled Invoice Created',
-            'message' =>
-                $this->invoice->invoice_number .
+            'message' => $this->invoice->invoice_number.
                 ' was created automatically.',
 
             'invoice_id' => $this->invoice->id,

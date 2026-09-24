@@ -36,7 +36,7 @@ class GenerateRecurringInvoices extends Command
                     ->first();
 
                 if (
-                    !$schedule ||
+                    ! $schedule ||
                     $schedule->status !== 'ACTIVE' ||
                     Carbon::parse($schedule->next_run_date)->isFuture()
                 ) {
@@ -76,7 +76,7 @@ class GenerateRecurringInvoices extends Command
                     ->where('document_type', 'INVOICE')
                     ->first();
 
-                if (!$company || !$customer || !$template) {
+                if (! $company || ! $customer || ! $template) {
                     return null;
                 }
 
@@ -159,10 +159,10 @@ class GenerateRecurringInvoices extends Command
 
                 $invoiceNumber =
                     rtrim($company->invoice_prefix, '-')
-                    . '-'
-                    . now()->format('Y')
-                    . '-'
-                    . str_pad(
+                    .'-'
+                    .now()->format('Y')
+                    .'-'
+                    .str_pad(
                         $company->invoice_next_number,
                         4,
                         '0',
@@ -185,64 +185,49 @@ class GenerateRecurringInvoices extends Command
 
                         'invoice_number' => $invoiceNumber,
 
-                        'invoice_date' =>
-                            $invoiceDate->toDateString(),
+                        'invoice_date' => $invoiceDate->toDateString(),
 
-                        'due_date' =>
-                            $dueDate->toDateString(),
+                        'due_date' => $dueDate->toDateString(),
 
-                        'subject' =>
-                            $data['subject'] ?? null,
+                        'subject' => $data['subject'] ?? null,
 
-                        'reference' =>
-                            $data['reference'] ?? null,
+                        'reference' => $data['reference'] ?? null,
 
                         'subtotal' => $subtotal,
 
-                        'discount_type' =>
-                            $discountTotal > 0
+                        'discount_type' => $discountTotal > 0
                                 ? 'FIXED'
                                 : 'NONE',
 
-                        'discount_value' =>
-                            $discountTotal,
+                        'discount_value' => $discountTotal,
 
-                        'discount_amount' =>
-                            $discountTotal,
+                        'discount_amount' => $discountTotal,
 
                         'tax_percentage' => 0,
                         'tax_amount' => $taxTotal,
 
-                        'additional_charges' =>
-                            $additional,
+                        'additional_charges' => $additional,
 
-                        'grand_total' =>
-                            $grandTotal,
+                        'grand_total' => $grandTotal,
 
                         'amount_paid' => 0,
                         'balance_amount' => $grandTotal,
 
                         'status' => 'DRAFT',
 
-                        'notes' =>
-                            $data['notes'] ?? null,
+                        'notes' => $data['notes'] ?? null,
 
-                        'terms_conditions' =>
-                            $data['terms_conditions'] ?? null,
+                        'terms_conditions' => $data['terms_conditions'] ?? null,
 
                         'template_id' => $template->id,
 
-                        'company_snapshot' =>
-                            json_encode($company),
+                        'company_snapshot' => json_encode($company),
 
-                        'customer_snapshot' =>
-                            json_encode($customer),
+                        'customer_snapshot' => json_encode($customer),
 
-                        'template_snapshot' =>
-                            json_encode($template),
+                        'template_snapshot' => json_encode($template),
 
-                        'created_by' =>
-                            $schedule->created_by,
+                        'created_by' => $schedule->created_by,
 
                         'created_at' => now(),
                         'updated_at' => now(),
@@ -262,8 +247,7 @@ class GenerateRecurringInvoices extends Command
                 DB::table('companies')
                     ->where('id', $company->id)
                     ->update([
-                        'invoice_next_number' =>
-                            $company->invoice_next_number + 1,
+                        'invoice_next_number' => $company->invoice_next_number + 1,
 
                         'updated_at' => now(),
                     ]);
@@ -299,7 +283,7 @@ class GenerateRecurringInvoices extends Command
                 return $invoiceId;
             });
 
-            if (!$invoiceId) {
+            if (! $invoiceId) {
                 continue;
             }
 
