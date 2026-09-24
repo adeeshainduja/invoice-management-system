@@ -549,12 +549,12 @@ test('TEST 1: invoice create view locks template to Tax Invoice Template when co
 
     $response = $this->actingAs($admin)->get(route('invoices.create', ['company_id' => $vatCompany->id]));
     $response->assertOk();
-    $response->assertSee('Tax Invoice Template');
+    $response->assertSee('VAT Registered Company - Tax Template');
     $response->assertSee('VAT registered company - Tax template automatically applied');
     $response->assertSee('VAT Enabled (18%)');
 });
 
-test('TEST 2: quotation create view locks template to Tax Quotation Template when company VAT enabled', function () {
+test('TEST 2: quotation create view does not lock template to VAT Tax Template when company VAT enabled', function () {
     $admin = User::factory()->create([
         'role' => 'ADMIN',
         'status' => 'ACTIVE',
@@ -590,8 +590,8 @@ test('TEST 2: quotation create view locks template to Tax Quotation Template whe
 
     $response = $this->actingAs($admin)->get(route('quotations.create', ['company_id' => $vatCompany->id]));
     $response->assertOk();
-    $response->assertSee('Tax Quotation Template');
-    $response->assertSee('VAT registered company - Tax template automatically applied');
+    $response->assertDontSee('VAT Registered Company - Tax Template');
+    $response->assertSee('Standard Quotation');
     $response->assertSee('VAT Enabled (18%)');
 });
 

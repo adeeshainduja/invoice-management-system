@@ -515,11 +515,33 @@ test('template access authorization properly allows assigned templates and block
         DB::table('permissions')->whereIn('key', ['invoices.create', 'invoices.view'])->pluck('id')
     );
 
-    // Case 1: Template not assigned to regular user -> 403
+    // Case 1: Template belonging to another company the user has no access to -> 403
+    $otherCompany = Company::create([
+        'name' => 'Other Co',
+        'registration_number' => 'PV-8888',
+        'currency' => 'LKR',
+        'address_line_1' => '123 Other St',
+        'city' => 'Colombo',
+        'country' => 'Sri Lanka',
+        'phone' => '+94119999999',
+        'email' => 'other@co.lk',
+        'website' => 'https://other.lk',
+        'logo_path' => '',
+        'status' => 'ACTIVE',
+        'quotation_prefix' => 'OTH-QT',
+        'invoice_prefix' => 'OTH-INV',
+    ]);
+    $otherTemplate = CompanyTemplate::create([
+        'company_id' => $otherCompany->id,
+        'document_type' => 'INVOICE',
+        'template_name' => 'Other Co Invoice',
+        'is_default' => 1,
+    ]);
+
     $responseForbidden = $this->actingAs($regularUser)->post(route('invoices.store'), [
         'company_id' => $env['company']->id,
         'customer_id' => $env['customer']->id,
-        'template_id' => $env['invoiceTemplate']->id,
+        'template_id' => $otherTemplate->id,
         'invoice_date' => now()->toDateString(),
         'items' => [
             [
@@ -535,9 +557,7 @@ test('template access authorization properly allows assigned templates and block
 
     $responseForbidden->assertForbidden();
 
-    // Case 2: Template is assigned to regular user -> 302 Redirect (Created successfully)
-    $regularUser->templates()->attach($env['invoiceTemplate']->id);
-
+    // Case 2: Template belonging to user's assigned company -> 302 Redirect (Created successfully)
     $responseAllowed = $this->actingAs($regularUser)->post(route('invoices.store'), [
         'company_id' => $env['company']->id,
         'customer_id' => $env['customer']->id,
