@@ -441,7 +441,57 @@
 
                 </section>
 
+                {{-- DOCUMENT TEMPLATES --}}
+                <section class="form-card">
+
+                    <h2>
+                        <i data-lucide="layout-template"></i>
+                        Document Templates
+                    </h2>
+
+                    <label>
+                        Quotation Template
+                    </label>
+
+                    <select name="quotation_template_id">
+                        @foreach($quotationTemplates as $qTemplate)
+                            @php
+                                $selectedQ = old('quotation_template_id', $currentQuotationTemplateId ?? null) == $qTemplate->id;
+                            @endphp
+                            <option
+                                value="{{ $qTemplate->id }}"
+                                {{ $selectedQ ? 'selected' : '' }}
+                            >
+                                {{ $qTemplate->template_name }} — {{ $qTemplate->is_system ? 'System' : 'Custom' }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <label>
+                        Invoice Template
+                    </label>
+
+                    <select name="invoice_template_id">
+                        @foreach($invoiceTemplates as $iTemplate)
+                            @php
+                                $selectedI = old('invoice_template_id', $currentInvoiceTemplateId ?? null) == $iTemplate->id;
+                            @endphp
+                            <option
+                                value="{{ $iTemplate->id }}"
+                                {{ $selectedI ? 'selected' : '' }}
+                            >
+                                {{ $iTemplate->template_name }} — {{ $iTemplate->is_system ? 'System' : 'Custom' }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    <small style="color: #64748b; display: block; margin-top: 8px; font-size: 13px;">
+                        Standard Template acts as the fallback. For VAT-enabled invoices, the system automatically uses the VAT Registered Company - Tax Template.
+                    </small>
+                </section>
+
             </div>
+
 
 
             <div class="form-actions">
