@@ -191,67 +191,6 @@
 </section>
 
 
-<section class="form-card">
-
-    <div class="card-heading">
-        <div>
-            <h2>Template Access</h2>
-            <p>Select which document templates this user is allowed to use</p>
-        </div>
-    </div>
-
-    @php
-        $userTemplateIds = old('templates', $selectedTemplates ?? []);
-    @endphp
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
-        <div class="permission-group">
-            <div class="module-heading">
-                <strong>Invoice Templates</strong>
-            </div>
-            <div class="scroll-selection-box group-inner" style="max-height: 250px; overflow-y: auto;">
-                @forelse($invoiceTemplates as $tpl)
-                    <label class="scroll-selection-item">
-                        <input
-                            type="checkbox"
-                            name="templates[]"
-                            value="{{ $tpl->id }}"
-                            class="template-checkbox"
-                            {{ in_array($tpl->id, $userTemplateIds) ? 'checked' : '' }}
-                        >
-                        <span class="selection-name">{{ $tpl->template_name }}</span>
-                    </label>
-                @empty
-                    <p class="scroll-selection-empty">No invoice templates found.</p>
-                @endforelse
-            </div>
-        </div>
-
-        <div class="permission-group">
-            <div class="module-heading">
-                <strong>Quotation Templates</strong>
-            </div>
-            <div class="scroll-selection-box group-inner" style="max-height: 250px; overflow-y: auto;">
-                @forelse($quotationTemplates as $tpl)
-                    <label class="scroll-selection-item">
-                        <input
-                            type="checkbox"
-                            name="templates[]"
-                            value="{{ $tpl->id }}"
-                            class="template-checkbox"
-                            {{ in_array($tpl->id, $userTemplateIds) ? 'checked' : '' }}
-                        >
-                        <span class="selection-name">{{ $tpl->template_name }}</span>
-                    </label>
-                @empty
-                    <p class="scroll-selection-empty">No quotation templates found.</p>
-                @endforelse
-            </div>
-        </div>
-    </div>
-
-</section>
-
 
 <section class="form-card">
 

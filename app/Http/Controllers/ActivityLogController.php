@@ -24,7 +24,6 @@ class ActivityLogController extends Controller
             403
         );
 
-
         /*
          * Companies for filter
          */
@@ -32,9 +31,8 @@ class ActivityLogController extends Controller
             ->orderBy('name')
             ->get([
                 'id',
-                'name'
+                'name',
             ]);
-
 
         /*
          * Users for filter
@@ -44,9 +42,8 @@ class ActivityLogController extends Controller
             ->orderBy('name')
             ->get([
                 'id',
-                'name'
+                'name',
             ]);
-
 
         /*
          * Entity types currently available
@@ -58,7 +55,6 @@ class ActivityLogController extends Controller
             ->distinct()
             ->orderBy('entity_type')
             ->pluck('entity_type');
-
 
         /*
          * Activity logs
@@ -79,7 +75,6 @@ class ActivityLogController extends Controller
                 'companies.id'
             )
 
-
             /*
              * Company filter
              */
@@ -93,7 +88,6 @@ class ActivityLogController extends Controller
                     );
                 }
             )
-
 
             /*
              * User filter
@@ -109,7 +103,6 @@ class ActivityLogController extends Controller
                 }
             )
 
-
             /*
              * Entity filter
              */
@@ -124,7 +117,6 @@ class ActivityLogController extends Controller
                 }
             )
 
-
             /*
              * Action search
              */
@@ -135,11 +127,10 @@ class ActivityLogController extends Controller
                     $query->where(
                         'activity_logs.action',
                         'like',
-                        '%' . trim($request->action) . '%'
+                        '%'.trim($request->action).'%'
                     );
                 }
             )
-
 
             /*
              * From date
@@ -156,7 +147,6 @@ class ActivityLogController extends Controller
                 }
             )
 
-
             /*
              * To date
              */
@@ -171,7 +161,6 @@ class ActivityLogController extends Controller
                     );
                 }
             )
-
 
             ->select(
 
@@ -189,7 +178,6 @@ class ActivityLogController extends Controller
                 'companies.name as company_name'
             )
 
-
             ->orderByDesc(
                 'activity_logs.created_at'
             )
@@ -202,7 +190,6 @@ class ActivityLogController extends Controller
 
             ->withQueryString();
 
-
         return view(
             'activity-logs.index',
             compact(
@@ -213,7 +200,6 @@ class ActivityLogController extends Controller
             )
         );
     }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -227,7 +213,6 @@ class ActivityLogController extends Controller
                 && auth()->user()->can('viewActivityLogs'),
             403
         );
-
 
         $log = DB::table('activity_logs')
 
@@ -270,9 +255,7 @@ class ActivityLogController extends Controller
 
             ->first();
 
-
-        abort_if(!$log, 404);
-
+        abort_if(! $log, 404);
 
         /*
          * Decode JSON and remove sensitive data
@@ -285,7 +268,6 @@ class ActivityLogController extends Controller
             $log->new_data
         );
 
-
         return view(
             'activity-logs.show',
             compact(
@@ -296,7 +278,6 @@ class ActivityLogController extends Controller
         );
     }
 
-
     /*
     |--------------------------------------------------------------------------
     | Decode JSON
@@ -304,29 +285,24 @@ class ActivityLogController extends Controller
     */
     private function decodeAndRedact(
         ?string $json
-    ): ?array
-    {
-        if (!$json) {
+    ): ?array {
+        if (! $json) {
             return null;
         }
-
 
         $data = json_decode(
             $json,
             true
         );
 
-
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             return null;
         }
-
 
         return $this->redactSensitiveData(
             $data
         );
     }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -335,8 +311,7 @@ class ActivityLogController extends Controller
     */
     private function redactSensitiveData(
         array $data
-    ): array
-    {
+    ): array {
         $sensitiveKeys = [
 
             'password',
@@ -363,14 +338,12 @@ class ActivityLogController extends Controller
 
         ];
 
-
         foreach ($data as $key => $value) {
 
             $normalizedKey =
                 strtolower(
                     (string) $key
                 );
-
 
             if (
                 in_array(
@@ -386,7 +359,6 @@ class ActivityLogController extends Controller
                 continue;
             }
 
-
             if (is_array($value)) {
 
                 $data[$key] =
@@ -395,7 +367,6 @@ class ActivityLogController extends Controller
                     );
             }
         }
-
 
         return $data;
     }
