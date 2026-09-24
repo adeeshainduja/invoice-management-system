@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ActivityLogger;
+use App\Services\TemplateResolver;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -225,12 +226,7 @@ class QuotationController extends Controller
                     ->orderBy('business_name')
                     ->get();
 
-                $templates = DB::table('company_templates')
-                    ->where('company_id', $companyId)
-                    ->where('document_type', 'QUOTATION')
-                    ->orderByDesc('is_default')
-                    ->orderBy('template_name')
-                    ->get();
+                $templates = TemplateResolver::getAvailableQuotationTemplates($companyId);
 
                 $quotationNumber =
                     rtrim(
@@ -267,7 +263,7 @@ class QuotationController extends Controller
 
             'customer_id' => 'required|exists:customers,id',
 
-            'template_id' => 'required|exists:company_templates,id',
+            'template_id' => 'nullable',
 
             'quotation_date' => 'required|date',
 
@@ -300,8 +296,6 @@ class QuotationController extends Controller
 
         $companyCheck = DB::table('companies')->where('id', $data['company_id'])->first();
         abort_if(! $companyCheck || $companyCheck->status !== 'ACTIVE', 403, 'Cannot create transactions for an inactive company.');
-
-        abort_if(! $user->isAdmin() && ! $user->hasTemplateAccess($data['template_id']), 403, 'Unauthorized template access.');
 
         return DB::transaction(function () use ($data) {
 
@@ -359,27 +353,8 @@ class QuotationController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            $template = DB::table('company_templates')
-                ->where(
-                    'id',
-                    $data['template_id']
-                )
-                ->where(
-                    'company_id',
-                    $company->id
-                )
-                ->where(
-                    'document_type',
-                    'QUOTATION'
-                )
-                ->first();
-
-            if (! $template) {
-
-                throw ValidationException::withMessages([
-                    'template_id' => 'Invalid quotation template.',
-                ]);
-            }
+            // Automatically resolve template according to company configuration
+            $template = TemplateResolver::resolve($company, 'QUOTATION');
 
             /*
             |--------------------------------------------------------------------------
@@ -745,7 +720,7 @@ class QuotationController extends Controller
 
             'customer_id' => 'required|exists:customers,id',
 
-            'template_id' => 'required|exists:company_templates,id',
+            'template_id' => 'nullable',
 
             'quotation_date' => 'required|date',
 
@@ -812,20 +787,28 @@ class QuotationController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $template = DB::table('company_templates')
-            ->where(
-                'id',
-                $data['template_id']
-            )
-            ->where(
-                'company_id',
-                $data['company_id']
-            )
-            ->where(
-                'document_type',
-                'QUOTATION'
-            )
-            ->first();
+        $template = null;
+        if (! empty($data['template_id'])) {
+            $template = DB::table('company_templates')
+                ->where('id', $data['template_id'])
+                ->where(function ($q) use ($company) {
+                    $q->where('company_id', $company->id)
+                        ->orWhere('is_system', true);
+                })
+                ->whereIn('document_type', ['QUOTATION', 'BOTH'])
+                ->first();
+        }
+
+        if (! $template) {
+            $template = TemplateResolver::resolve($company, 'QUOTATION');
+        } else {
+            $resolvedTemplate = TemplateResolver::resolve($company, 'QUOTATION', [
+                'template_id' => $template->id,
+            ]);
+            if ($resolvedTemplate) {
+                $template = $resolvedTemplate;
+            }
+        }
 
         abort_if(
             ! $company
@@ -1000,12 +983,14 @@ class QuotationController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        $template = DB::table('company_templates')
-            ->where(
-                'id',
-                $quotation->template_id
-            )
-            ->first();
+        $resolvedTemplate = TemplateResolver::resolve($company, 'QUOTATION', $quotation);
+        if ($resolvedTemplate) {
+            $template = $resolvedTemplate;
+        } else {
+            $template = DB::table('company_templates')
+                ->where('id', $quotation->template_id)
+                ->first();
+        }
 
         $bank = DB::table('company_bank_details')
             ->where(
@@ -1085,16 +1070,7 @@ class QuotationController extends Controller
             ->orderBy('business_name')
             ->get();
 
-        $templates = DB::table('company_templates')
-            ->where('company_id', $companyId)
-            ->where('document_type', 'QUOTATION')
-            ->where(function ($query) use ($quotation) {
-                $query->where('is_default', 1)
-                    ->orWhere('id', $quotation->template_id);
-            })
-            ->orderByDesc('is_default')
-            ->orderBy('template_name')
-            ->get();
+        $templates = TemplateResolver::getAvailableQuotationTemplates($companyId);
 
         $items = DB::table('quotation_items')
             ->where('quotation_id', $id)
@@ -1129,7 +1105,7 @@ class QuotationController extends Controller
 
         $data = $request->validate([
             'customer_id' => 'required|exists:customers,id',
-            'template_id' => 'required|exists:company_templates,id',
+            'template_id' => 'nullable',
             'quotation_date' => 'required|date',
             'expiry_date' => 'nullable|date',
             'reference' => 'nullable|string|max:100',
@@ -1149,11 +1125,29 @@ class QuotationController extends Controller
             ->where('id', $data['customer_id'])
             ->where('company_id', $quotation->company_id)
             ->first();
-        $template = DB::table('company_templates')
-            ->where('id', $data['template_id'])
-            ->where('company_id', $quotation->company_id)
-            ->where('document_type', 'QUOTATION')
-            ->first();
+
+        $template = null;
+        if (! empty($data['template_id'])) {
+            $template = DB::table('company_templates')
+                ->where('id', $data['template_id'])
+                ->where(function ($q) use ($quotation) {
+                    $q->where('company_id', $quotation->company_id)
+                        ->orWhere('is_system', true);
+                })
+                ->whereIn('document_type', ['QUOTATION', 'BOTH'])
+                ->first();
+        }
+
+        if (! $template) {
+            $template = TemplateResolver::resolve($company, 'QUOTATION', $quotation);
+        } else {
+            $resolvedTemplate = TemplateResolver::resolve($company, 'QUOTATION', [
+                'template_id' => $template->id,
+            ]);
+            if ($resolvedTemplate) {
+                $template = $resolvedTemplate;
+            }
+        }
 
         abort_if(! $company || ! $customer || ! $template, 404);
 

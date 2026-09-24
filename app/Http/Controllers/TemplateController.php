@@ -30,28 +30,27 @@ class TemplateController extends Controller
         $companyId = $request->integer('company_id')
             ?: optional($companyList->first())->id;
 
-        $templates = DB::table('company_templates')
-            ->join(
-                'companies',
-                'company_templates.company_id',
-                '=',
-                'companies.id'
-            )
-            ->when(
-                $companyId,
-                fn ($query) => $query->where(
-                    'company_templates.company_id',
-                    $companyId
-                ),
-                fn ($query) => $query->whereRaw('1 = 0')
-            )
-            ->when(
-                $request->filled('document_type'),
-                fn ($query) => $query->where(
-                    'company_templates.document_type',
-                    $request->document_type
-                )
-            )
+        $docType = $request->query('document_type');
+
+        $templatesQuery = DB::table('company_templates')
+            ->leftJoin('companies', 'company_templates.company_id', '=', 'companies.id')
+            ->where(function ($query) use ($companyId) {
+                $query->where('company_templates.is_system', true);
+
+                if ($companyId) {
+                    $query->orWhere(function ($q) use ($companyId) {
+                        $q->where('company_templates.is_system', false)
+                            ->where('company_templates.company_id', $companyId);
+                    });
+                }
+            })
+            ->when($docType, function ($query, $type) {
+                if ($type === 'QUOTATION') {
+                    $query->whereIn('company_templates.document_type', ['QUOTATION', 'BOTH']);
+                } elseif ($type === 'INVOICE') {
+                    $query->whereIn('company_templates.document_type', ['INVOICE', 'BOTH']);
+                }
+            })
             ->select(
                 'company_templates.id',
                 'company_templates.company_id',
@@ -62,14 +61,20 @@ class TemplateController extends Controller
                 'company_templates.show_vat',
                 'company_templates.show_signature',
                 'company_templates.is_default',
+                'company_templates.is_system',
+                'company_templates.system_key',
                 'company_templates.created_at',
                 'companies.name as company_name'
             )
-            ->orderByDesc('company_templates.is_default')
-            ->orderBy('company_templates.document_type')
-            ->orderBy('company_templates.template_name')
-            ->paginate(10)
-            ->withQueryString();
+            ->orderByRaw("CASE 
+                WHEN company_templates.system_key = 'STANDARD' THEN 1 
+                WHEN company_templates.system_key = 'VAT_TAX' THEN 2 
+                WHEN company_templates.is_system = 1 THEN 3 
+                ELSE 4 
+            END ASC")
+            ->orderBy('company_templates.template_name');
+
+        $templates = $templatesQuery->paginate(15)->withQueryString();
 
         return view('templates.index', compact(
             'companyList',
@@ -221,14 +226,12 @@ class TemplateController extends Controller
 
                     'show_signature' => $showSignature ? 1 : 0,
 
-                    /*
-                     * Keep null until we add advanced
-                     * visual template configuration.
-                     */
-                    'template_config' => json_encode(
-                        $templateConfig,
-                        JSON_UNESCAPED_UNICODE
-                    ),
+                    'template_config' => json_encode([
+                        'primary_color' => $data['primary_color'] ?? '#163B65',
+                        'secondary_color' => $data['secondary_color'] ?? '#EAF2FB',
+                        'text_color' => $data['text_color'] ?? '#0F172A',
+                        'accent_color' => $data['accent_color'] ?? '#1474E8',
+                    ]),
 
                     'is_default' => $isDefault ? 1 : 0,
 
@@ -236,7 +239,6 @@ class TemplateController extends Controller
 
                     'updated_at' => now(),
                 ]);
-
             ActivityLogger::log(
                 'CREATE',
                 'Template',
@@ -271,22 +273,45 @@ class TemplateController extends Controller
             ->first();
 
         abort_if(! $template, 404);
-        abort_if(! $user->hasCompanyAccess($template->company_id), 403, 'Unauthorized company access.');
 
-        $company = DB::table('companies')
-            ->where('id', $template->company_id)
-            ->first();
+        if ($template->company_id) {
+            abort_if(! $user->isAdmin() && ! $user->hasCompanyAccess($template->company_id), 403, 'Unauthorized company access.');
 
-        abort_if(! $company, 404);
+            $company = DB::table('companies')
+                ->where('id', $template->company_id)
+                ->first();
 
-        $bank = DB::table('company_bank_details')
-            ->where('company_id', $company->id)
-            ->first();
+            abort_if(! $company, 404);
+
+            $bank = DB::table('company_bank_details')
+                ->where('company_id', $company->id)
+                ->first();
+        } else {
+            $company = DB::table('companies')->where('status', 'ACTIVE')->first();
+            if (! $company) {
+                $company = (object) [
+                    'id' => null,
+                    'name' => 'Demo Enterprise Pvt Ltd',
+                    'address_line_1' => '100 Galle Road',
+                    'address_line_2' => 'Level 4',
+                    'city' => 'Colombo',
+                    'country' => 'Sri Lanka',
+                    'phone' => '+94 11 234 5678',
+                    'email' => 'info@demoenterprise.lk',
+                    'currency' => 'LKR',
+                    'tin_number' => '102938475',
+                    'vat_number' => 'VAT-102938475-7000',
+                    'logo_path' => null,
+                    'signature_path' => null,
+                ];
+            }
+
+            $bank = ($company && isset($company->id)) ? DB::table('company_bank_details')->where('company_id', $company->id)->first() : null;
+        }
 
         $config = [];
 
         if ($template->template_config) {
-
             $decoded = json_decode(
                 $template->template_config,
                 true
@@ -298,18 +323,10 @@ class TemplateController extends Controller
         }
 
         $colors = [
-
-            'primary' => $config['primary_color']
-                ?? '#163B65',
-
-            'secondary' => $config['secondary_color']
-                ?? '#EAF2FB',
-
-            'text' => $config['text_color']
-                ?? '#0F172A',
-
-            'accent' => $config['accent_color']
-                ?? '#1474E8',
+            'primary' => $config['primary_color'] ?? '#163B65',
+            'secondary' => $config['secondary_color'] ?? '#EAF2FB',
+            'text' => $config['text_color'] ?? '#0F172A',
+            'accent' => $config['accent_color'] ?? '#1474E8',
         ];
 
         return view(
@@ -321,5 +338,191 @@ class TemplateController extends Controller
                 'colors'
             )
         );
+    }
+
+    public function edit($id)
+    {
+        $user = auth()->user();
+        abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
+
+        $template = DB::table('company_templates')
+            ->where('id', $id)
+            ->first();
+
+        abort_if(! $template, 404, 'Template not found.');
+
+        // Server-side protection: System templates cannot be edited
+        abort_if($template->is_system || $template->system_key !== null, 403, 'System templates cannot be edited.');
+
+        if ($template->company_id) {
+            abort_if(! $user->isAdmin() && ! $user->hasCompanyAccess($template->company_id), 403, 'Unauthorized company access.');
+
+            $company = DB::table('companies')
+                ->where('id', $template->company_id)
+                ->first();
+        } else {
+            abort_if(! $user->isAdmin(), 403, 'Administrator access required.');
+            $company = null;
+        }
+
+        $config = [];
+        if ($template->template_config) {
+            $decoded = json_decode($template->template_config, true);
+            if (is_array($decoded)) {
+                $config = $decoded;
+            }
+        }
+
+        $colors = [
+            'primary' => $config['primary_color'] ?? '#163B65',
+            'secondary' => $config['secondary_color'] ?? '#EAF2FB',
+            'text' => $config['text_color'] ?? '#0F172A',
+            'accent' => $config['accent_color'] ?? '#1474E8',
+        ];
+
+        return view('templates.edit', compact(
+            'template',
+            'company',
+            'colors'
+        ));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $user = auth()->user();
+        abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
+
+        $template = DB::table('company_templates')
+            ->where('id', $id)
+            ->first();
+
+        abort_if(! $template, 404, 'Template not found.');
+
+        // Server-side protection: System templates cannot be edited
+        abort_if($template->is_system || $template->system_key !== null, 403, 'System templates cannot be edited.');
+
+        if ($template->company_id) {
+            abort_if(! $user->isAdmin() && ! $user->hasCompanyAccess($template->company_id), 403, 'Unauthorized company access.');
+        } else {
+            abort_if(! $user->isAdmin(), 403, 'Administrator access required.');
+        }
+
+        $data = $request->validate([
+            'template_name' => 'required|string|max:255',
+            'document_type' => 'required|in:QUOTATION,INVOICE',
+            'header_text' => 'nullable|string',
+            'footer_text' => 'nullable|string',
+            'terms_conditions' => 'nullable|string',
+            'primary_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'secondary_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'text_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'accent_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+        ]);
+
+        $showLogo = $request->boolean('show_logo');
+        $showBankDetails = $request->boolean('show_bank_details');
+        $showVat = $request->boolean('show_vat');
+        $showSignature = $request->boolean('show_signature');
+        $isDefault = $request->boolean('is_default');
+
+        $templateConfig = json_encode([
+            'primary_color' => $data['primary_color'] ?? '#163B65',
+            'secondary_color' => $data['secondary_color'] ?? '#EAF2FB',
+            'text_color' => $data['text_color'] ?? '#0F172A',
+            'accent_color' => $data['accent_color'] ?? '#1474E8',
+        ]);
+
+        DB::transaction(function () use (
+            $id,
+            $template,
+            $data,
+            $showLogo,
+            $showBankDetails,
+            $showVat,
+            $showSignature,
+            $isDefault,
+            $templateConfig
+        ) {
+            if ($isDefault && $template->company_id) {
+                DB::table('company_templates')
+                    ->where('company_id', $template->company_id)
+                    ->where('document_type', $data['document_type'])
+                    ->where('id', '!=', $id)
+                    ->update([
+                        'is_default' => 0,
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            DB::table('company_templates')
+                ->where('id', $id)
+                ->update([
+                    'template_name' => $data['template_name'],
+                    'document_type' => $data['document_type'],
+                    'header_text' => $data['header_text'] ?? null,
+                    'footer_text' => $data['footer_text'] ?? null,
+                    'terms_conditions' => $data['terms_conditions'] ?? null,
+                    'show_logo' => $showLogo ? 1 : 0,
+                    'show_bank_details' => $showBankDetails ? 1 : 0,
+                    'show_vat' => $showVat ? 1 : 0,
+                    'show_signature' => $showSignature ? 1 : 0,
+                    'template_config' => $templateConfig,
+                    'is_default' => $isDefault ? 1 : 0,
+                    'updated_at' => now(),
+                ]);
+
+            ActivityLogger::log(
+                'UPDATE',
+                'Template',
+                $id,
+                $template->company_id,
+                [
+                    'template_name' => $template->template_name,
+                    'document_type' => $template->document_type,
+                    'is_default' => $template->is_default,
+                ],
+                [
+                    'template_name' => $data['template_name'],
+                    'document_type' => $data['document_type'],
+                    'is_default' => $isDefault ? 1 : 0,
+                ]
+            );
+        });
+
+        return redirect()
+            ->route('templates.show', $id)
+            ->with('success', 'Template updated successfully.');
+    }
+
+    public function destroy($id)
+    {
+        $user = auth()->user();
+        abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
+
+        $template = DB::table('company_templates')->where('id', $id)->first();
+        abort_if(! $template, 404, 'Template not found.');
+
+        // Server-side protection: System templates cannot be deleted
+        abort_if($template->is_system || $template->system_key !== null, 403, 'System templates cannot be deleted.');
+
+        if ($template->company_id) {
+            abort_if(! $user->isAdmin() && ! $user->hasCompanyAccess($template->company_id), 403, 'Unauthorized company access.');
+        } else {
+            abort_if(! $user->isAdmin(), 403, 'Administrator access required.');
+        }
+
+        DB::table('company_templates')->where('id', $id)->delete();
+
+        ActivityLogger::log(
+            'DELETE',
+            'Template',
+            $id,
+            $template->company_id,
+            ['template_name' => $template->template_name],
+            null
+        );
+
+        return redirect()->route('templates.index', ['company_id' => $template->company_id])
+            ->with('success', 'Template deleted successfully.');
     }
 }

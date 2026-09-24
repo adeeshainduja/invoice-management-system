@@ -39,17 +39,7 @@ class UserController extends Controller
             ->orderBy('name')
             ->get();
 
-        $invoiceTemplates = DB::table('company_templates')
-            ->where('document_type', 'INVOICE')
-            ->orderBy('template_name')
-            ->get();
-
-        $quotationTemplates = DB::table('company_templates')
-            ->where('document_type', 'QUOTATION')
-            ->orderBy('template_name')
-            ->get();
-
-        return view('users.create', compact('permissions', 'companies', 'invoiceTemplates', 'quotationTemplates'));
+        return view('users.create', compact('permissions', 'companies'));
     }
 
     public function store(Request $request)
@@ -65,9 +55,6 @@ class UserController extends Controller
 
             'companies' => 'nullable|array',
             'companies.*' => 'integer|exists:companies,id',
-
-            'templates' => 'nullable|array',
-            'templates.*' => 'integer|exists:company_templates,id',
         ]);
 
         $user = DB::transaction(function () use ($data) {
@@ -86,10 +73,6 @@ class UserController extends Controller
 
             $user->companies()->sync(
                 $data['companies'] ?? []
-            );
-
-            $user->templates()->sync(
-                $data['templates'] ?? []
             );
 
             return $user;
@@ -128,25 +111,11 @@ class UserController extends Controller
             ->orderBy('name')
             ->get();
 
-        $invoiceTemplates = DB::table('company_templates')
-            ->where('document_type', 'INVOICE')
-            ->orderBy('template_name')
-            ->get();
-
-        $quotationTemplates = DB::table('company_templates')
-            ->where('document_type', 'QUOTATION')
-            ->orderBy('template_name')
-            ->get();
-
         $selectedPermissions = $user->permissions
             ->pluck('id')
             ->toArray();
 
         $selectedCompanies = $user->companies
-            ->pluck('id')
-            ->toArray();
-
-        $selectedTemplates = $user->templates
             ->pluck('id')
             ->toArray();
 
@@ -156,11 +125,8 @@ class UserController extends Controller
                 'user',
                 'permissions',
                 'companies',
-                'invoiceTemplates',
-                'quotationTemplates',
                 'selectedPermissions',
-                'selectedCompanies',
-                'selectedTemplates'
+                'selectedCompanies'
             )
         );
     }
@@ -193,9 +159,6 @@ class UserController extends Controller
 
             'companies' => 'nullable|array',
             'companies.*' => 'integer|exists:companies,id',
-
-            'templates' => 'nullable|array',
-            'templates.*' => 'integer|exists:company_templates,id',
         ]);
 
         $oldName = $user->name;
@@ -225,10 +188,6 @@ class UserController extends Controller
 
             $user->companies()->sync(
                 $data['companies'] ?? []
-            );
-
-            $user->templates()->sync(
-                $data['templates'] ?? []
             );
         });
 

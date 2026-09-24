@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\TemplateResolver;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -81,6 +82,12 @@ class User extends Authenticatable
                 ->exists();
         }
 
+        if ($permission === 'templates.update' || $permission === 'templates.edit') {
+            return $this->permissions()
+                ->whereIn('key', ['templates.update', 'templates.edit'])
+                ->exists();
+        }
+
         return $this->permissions()
             ->where('key', $permission)
             ->exists();
@@ -120,36 +127,27 @@ class User extends Authenticatable
             return true;
         }
 
-        return $this->templates()
-            ->where('company_templates.id', $templateId)
-            ->exists();
+        $template = CompanyTemplate::find($templateId);
+        if (! $template) {
+            return false;
+        }
+
+        // System templates are accessible to all authenticated users
+        if ($template->is_system || $template->company_id === null) {
+            return true;
+        }
+
+        // Custom templates are accessible if user has access to that template's company
+        return $this->hasCompanyAccess($template->company_id);
     }
 
     public function getAssignedInvoiceTemplate(?int $companyId = null): ?CompanyTemplate
     {
-        $query = $this->templates()->where('document_type', 'INVOICE');
-
-        if ($companyId) {
-            $companyTemplate = (clone $query)->where('company_id', $companyId)->first();
-            if ($companyTemplate) {
-                return $companyTemplate;
-            }
-        }
-
-        return $query->first();
+        return TemplateResolver::resolve($companyId, 'INVOICE');
     }
 
     public function getAssignedQuotationTemplate(?int $companyId = null): ?CompanyTemplate
     {
-        $query = $this->templates()->where('document_type', 'QUOTATION');
-
-        if ($companyId) {
-            $companyTemplate = (clone $query)->where('company_id', $companyId)->first();
-            if ($companyTemplate) {
-                return $companyTemplate;
-            }
-        }
-
-        return $query->first();
+        return TemplateResolver::resolve($companyId, 'QUOTATION');
     }
 }

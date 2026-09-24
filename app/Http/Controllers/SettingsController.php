@@ -17,7 +17,7 @@ class SettingsController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . auth()->id(),
+            'email' => 'required|email|max:255|unique:users,email,'.auth()->id(),
         ]);
 
         DB::table('users')
@@ -40,9 +40,9 @@ class SettingsController extends Controller
 
         $user = auth()->user();
 
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             return back()->withErrors([
-                'current_password' => 'Current password is incorrect.'
+                'current_password' => 'Current password is incorrect.',
             ]);
         }
 

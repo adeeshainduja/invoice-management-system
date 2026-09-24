@@ -23,6 +23,8 @@ class CompanyTemplate extends Model
         'show_signature',
         'template_config',
         'is_default',
+        'is_system',
+        'system_key',
     ];
 
     protected $casts = [
@@ -32,10 +34,35 @@ class CompanyTemplate extends Model
         'show_signature' => 'boolean',
         'template_config' => 'array',
         'is_default' => 'boolean',
+        'is_system' => 'boolean',
     ];
+
+    public function scopeSystem($query)
+    {
+        return $query->where('is_system', true);
+    }
+
+    public function scopeCustom($query)
+    {
+        return $query->where('is_system', false);
+    }
 
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
+    }
+
+    public function getColorsAttribute(): array
+    {
+        $config = is_array($this->template_config)
+            ? $this->template_config
+            : (json_decode($this->template_config ?? '', true) ?: []);
+
+        return [
+            'primary' => $config['primary_color'] ?? '#163B65',
+            'secondary' => $config['secondary_color'] ?? '#EAF2FB',
+            'text' => $config['text_color'] ?? '#0F172A',
+            'accent' => $config['accent_color'] ?? '#1474E8',
+        ];
     }
 }

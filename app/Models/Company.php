@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\TemplateResolver;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Company extends Model
 {
@@ -41,6 +43,8 @@ class Company extends Model
         'invoice_next_number',
         'currency',
         'status',
+        'quotation_template_id',
+        'invoice_template_id',
     ];
 
     protected $casts = [
@@ -128,8 +132,125 @@ class Company extends Model
         return $this->hasMany(ActivityLog::class);
     }
 
+    public function defaultQuotationTemplate()
+    {
+        return $this->hasOne(CompanyTemplate::class)->where('document_type', 'QUOTATION')->where('is_default', true);
+    }
+
+    public function defaultInvoiceTemplate()
+    {
+        return $this->hasOne(CompanyTemplate::class)->where('document_type', 'INVOICE')->where('is_default', true);
+    }
+
+    public function assignedQuotationTemplate()
+    {
+        return $this->belongsTo(CompanyTemplate::class, 'quotation_template_id');
+    }
+
+    public function assignedInvoiceTemplate()
+    {
+        return $this->belongsTo(CompanyTemplate::class, 'invoice_template_id');
+    }
+
+    public function resolveTemplate(string $documentType, mixed $document = null): CompanyTemplate
+    {
+        return TemplateResolver::resolve($this, $documentType, $document);
+    }
+
     public function users()
     {
         return $this->belongsToMany(User::class);
+    }
+
+    public static function resolveLogoBase64(?string $logoPath): ?string
+    {
+        if (empty($logoPath)) {
+            return null;
+        }
+
+        // If already a base64 data URI, return directly
+        if (str_starts_with($logoPath, 'data:image/')) {
+            return $logoPath;
+        }
+
+        $cleaned = ltrim(str_replace('\\', '/', $logoPath), '/');
+        $stripped = preg_replace('#^(storage|public)/#', '', $cleaned);
+
+        // 1. Check Laravel's public storage disk
+        $disk = Storage::disk('public');
+        foreach (array_unique(array_filter([$stripped, $cleaned])) as $path) {
+            if ($disk->exists($path)) {
+                $contents = $disk->get($path);
+                if ($contents !== false && $contents !== '') {
+                    $mime = null;
+                    try {
+                        $mime = $disk->mimeType($path);
+                    } catch (\Throwable) {
+                        $mime = null;
+                    }
+
+                    if (! $mime || $mime === 'application/octet-stream' || $mime === 'text/plain') {
+                        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                        $mime = match ($ext) {
+                            'png' => 'image/png',
+                            'jpg', 'jpeg' => 'image/jpeg',
+                            'gif' => 'image/gif',
+                            'svg' => 'image/svg+xml',
+                            'webp' => 'image/webp',
+                            'bmp' => 'image/bmp',
+                            default => 'image/png',
+                        };
+                    }
+
+                    return 'data:'.$mime.';base64,'.base64_encode($contents);
+                }
+            }
+        }
+
+        // 2. Direct filesystem candidates
+        $candidates = array_unique(array_filter([
+            $disk->path($stripped),
+            $disk->path($cleaned),
+            storage_path('app/public/'.$stripped),
+            storage_path('app/public/'.$cleaned),
+            storage_path('app/'.$cleaned),
+            public_path('storage/'.$stripped),
+            public_path('storage/'.$cleaned),
+            public_path($cleaned),
+            base_path($cleaned),
+        ]));
+
+        foreach ($candidates as $candidate) {
+            if (file_exists($candidate) && is_file($candidate)) {
+                $contents = @file_get_contents($candidate);
+                if ($contents !== false && $contents !== '') {
+                    $ext = strtolower(pathinfo($candidate, PATHINFO_EXTENSION));
+                    $mime = null;
+                    if (function_exists('mime_content_type')) {
+                        $mime = @mime_content_type($candidate);
+                    }
+                    if (! $mime || $mime === 'application/octet-stream' || $mime === 'text/plain') {
+                        $mime = match ($ext) {
+                            'png' => 'image/png',
+                            'jpg', 'jpeg' => 'image/jpeg',
+                            'gif' => 'image/gif',
+                            'svg' => 'image/svg+xml',
+                            'webp' => 'image/webp',
+                            'bmp' => 'image/bmp',
+                            default => 'image/png',
+                        };
+                    }
+
+                    return 'data:'.$mime.';base64,'.base64_encode($contents);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public function getLogoBase64(): ?string
+    {
+        return self::resolveLogoBase64($this->logo_path);
     }
 }

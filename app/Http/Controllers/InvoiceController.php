@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ActivityLogger;
+use App\Services\TemplateResolver;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -255,12 +256,7 @@ class InvoiceController extends Controller
                     ->orderBy('business_name')
                     ->get();
 
-                $templates = DB::table('company_templates')
-                    ->where('company_id', $companyId)
-                    ->where('document_type', 'INVOICE')
-                    ->orderByDesc('is_default')
-                    ->orderBy('template_name')
-                    ->get();
+                $templates = TemplateResolver::getAvailableInvoiceTemplates($companyId);
 
                 $invoiceNumber =
                     rtrim($company->invoice_prefix, '-')
@@ -295,7 +291,7 @@ class InvoiceController extends Controller
 
             'customer_id' => 'required|exists:customers,id',
 
-            'template_id' => 'required|exists:company_templates,id',
+            'template_id' => 'nullable',
 
             'quotation_id' => 'nullable|integer|exists:quotations,id',
 
@@ -357,8 +353,6 @@ class InvoiceController extends Controller
         $companyCheck = DB::table('companies')->where('id', $data['company_id'])->first();
         abort_if(! $companyCheck || $companyCheck->status !== 'ACTIVE', 403, 'Cannot create transactions for an inactive company.');
 
-        abort_if(! $user->isAdmin() && ! $user->hasTemplateAccess($data['template_id']), 403, 'Unauthorized template access.');
-
         return DB::transaction(function () use ($data) {
 
             $company = DB::table('companies')
@@ -385,17 +379,13 @@ class InvoiceController extends Controller
                 ]);
             }
 
-            $template = DB::table('company_templates')
-                ->where('id', $data['template_id'])
-                ->where('company_id', $company->id)
-                ->where('document_type', 'INVOICE')
-                ->first();
+            $isVatEnabled = (bool) ($company->vat_enabled ?? $company->vat_registered ?? false);
+            $companyVatRate = $isVatEnabled ? (float) ($company->tax_percentage ?? $company->vat_percentage ?? 0) : 0;
 
-            if (! $template) {
-                throw ValidationException::withMessages([
-                    'template_id' => 'Selected invoice template is invalid.',
-                ]);
-            }
+            // Automatically resolve template according to company configuration
+            $template = TemplateResolver::resolve($company, 'INVOICE', [
+                'vat_enabled' => $isVatEnabled,
+            ]);
 
             $invoiceNumber =
                 rtrim($company->invoice_prefix, '-')
@@ -413,9 +403,6 @@ class InvoiceController extends Controller
             $discountTotal = 0;
             $taxTotal = 0;
             $items = [];
-
-            $isVatEnabled = (bool) ($company->vat_enabled ?? $company->vat_registered ?? false);
-            $companyVatRate = $isVatEnabled ? (float) ($company->tax_percentage ?? $company->vat_percentage ?? 0) : 0;
 
             foreach ($data['items'] as $index => $item) {
 
@@ -470,18 +457,18 @@ class InvoiceController extends Controller
                 $taxable =
                     $lineSubtotal - $discountAmount;
 
-                $taxPercentage = $isVatEnabled
-                    ? $this->decimalToInteger(
-                        $item['tax_percentage'] ?? $companyVatRate
-                    )
-                    : 0;
+                $itemTax = isset($item['tax_percentage']) && is_numeric($item['tax_percentage'])
+                    ? $item['tax_percentage']
+                    : ($isVatEnabled ? $companyVatRate : (float) ($company->tax_percentage ?? $company->vat_percentage ?? 0));
 
-                $taxAmount = $isVatEnabled
-                    ? (int) round(
-                        ($taxable * $taxPercentage)
-                        / 10000
-                    )
-                    : 0;
+                $taxPercentage = $this->decimalToInteger(
+                    $itemTax
+                );
+
+                $taxAmount = (int) round(
+                    ($taxable * $taxPercentage)
+                    / 10000
+                );
 
                 $lineTotal =
                     $taxable + $taxAmount;
@@ -613,7 +600,7 @@ class InvoiceController extends Controller
                     ),
 
                     'tax_percentage' => $this->integerToDecimal(
-                        $isVatEnabled ? $this->decimalToInteger($companyVatRate) : 0
+                        $isVatEnabled ? $this->decimalToInteger($companyVatRate) : ($subtotal > 0 && $taxTotal > 0 ? (int) round(($taxTotal * 10000) / $subtotal) : 0)
                     ),
 
                     'tax_amount' => $this->integerToDecimal(
@@ -627,7 +614,7 @@ class InvoiceController extends Controller
                     ),
 
                     'vat_amount' => $this->integerToDecimal(
-                        $taxTotal
+                        $isVatEnabled ? $taxTotal : 0
                     ),
 
                     'additional_charges' => $this->integerToDecimal(
@@ -855,7 +842,7 @@ class InvoiceController extends Controller
 
             'customer_id' => 'required|exists:customers,id',
 
-            'template_id' => 'required|exists:company_templates,id',
+            'template_id' => 'nullable',
 
             'invoice_date' => 'required|date',
 
@@ -913,16 +900,17 @@ class InvoiceController extends Controller
             ->where('company_id', $data['company_id'])
             ->first();
 
-        $template = DB::table('company_templates')
-            ->where('id', $data['template_id'])
-            ->where('company_id', $data['company_id'])
-            ->where('document_type', 'INVOICE')
-            ->first();
-
         abort_if(
-            ! $company || ! $customer || ! $template,
+            ! $company || ! $customer,
             404
         );
+
+        $isVatEnabled = (bool) ($company->vat_enabled ?? $company->vat_registered ?? false);
+        $companyVatRate = $isVatEnabled ? (float) ($company->tax_percentage ?? $company->vat_percentage ?? 0) : 0;
+
+        $template = TemplateResolver::resolve($company, 'INVOICE', [
+            'vat_enabled' => $isVatEnabled,
+        ]);
 
         $bank = DB::table('company_bank_details')
             ->where('company_id', $company->id)
@@ -932,9 +920,6 @@ class InvoiceController extends Controller
         $discountTotal = 0;
         $taxTotal = 0;
         $items = [];
-
-        $isVatEnabled = (bool) ($company->vat_enabled ?? $company->vat_registered ?? false);
-        $companyVatRate = $isVatEnabled ? (float) ($company->tax_percentage ?? $company->vat_percentage ?? 0) : 0;
 
         foreach ($data['items'] as $item) {
 
@@ -973,13 +958,13 @@ class InvoiceController extends Controller
             $taxable =
                 $lineSubtotal - $discountAmount;
 
-            $taxPercentage = $isVatEnabled
-                ? (float) ($item['tax_percentage'] ?? $companyVatRate)
-                : 0;
+            $itemTax = isset($item['tax_percentage']) && is_numeric($item['tax_percentage'])
+                ? (float) $item['tax_percentage']
+                : ($isVatEnabled ? $companyVatRate : (float) ($company->tax_percentage ?? $company->vat_percentage ?? 0));
 
-            $taxAmount = $isVatEnabled
-                ? ($taxable * $taxPercentage / 100)
-                : 0;
+            $taxPercentage = $itemTax;
+
+            $taxAmount = $taxable * $taxPercentage / 100;
 
             $lineTotal =
                 $taxable + $taxAmount;
@@ -1206,16 +1191,7 @@ class InvoiceController extends Controller
             ->orderBy('business_name')
             ->get();
 
-        $templates = DB::table('company_templates')
-            ->where('company_id', $invoice->company_id)
-            ->where('document_type', 'INVOICE')
-            ->where(function ($query) use ($invoice) {
-                $query->where('is_default', 1)
-                    ->orWhere('id', $invoice->template_id);
-            })
-            ->orderByDesc('is_default')
-            ->orderBy('template_name')
-            ->get();
+        $templates = TemplateResolver::getAvailableInvoiceTemplates($invoice->company_id);
 
         $items = DB::table('invoice_items')
             ->where('invoice_id', $id)
@@ -1285,10 +1261,16 @@ class InvoiceController extends Controller
                 ]);
             }
 
+            $isVatEnabled = (bool) ($company->vat_enabled ?? $company->vat_registered ?? false);
+            $companyVatRate = $isVatEnabled ? (float) ($company->tax_percentage ?? $company->vat_percentage ?? 0) : 0;
+
             $template = DB::table('company_templates')
                 ->where('id', $data['template_id'])
-                ->where('company_id', $company->id)
-                ->where('document_type', 'INVOICE')
+                ->where(function ($q) use ($company) {
+                    $q->where('company_id', $company->id)
+                        ->orWhere('is_system', true);
+                })
+                ->whereIn('document_type', ['INVOICE', 'BOTH'])
                 ->first();
 
             if (! $template) {
@@ -1297,13 +1279,18 @@ class InvoiceController extends Controller
                 ]);
             }
 
+            $resolvedTemplate = TemplateResolver::resolve($company, 'INVOICE', [
+                'vat_enabled' => $isVatEnabled,
+                'template_id' => $template->id,
+            ]);
+            if ($resolvedTemplate) {
+                $template = $resolvedTemplate;
+            }
+
             $subtotal = 0;
             $discountTotal = 0;
             $taxTotal = 0;
             $items = [];
-
-            $isVatEnabled = (bool) ($company->vat_enabled ?? $company->vat_registered ?? false);
-            $companyVatRate = $isVatEnabled ? (float) ($company->tax_percentage ?? $company->vat_percentage ?? 0) : 0;
 
             foreach ($data['items'] as $index => $item) {
                 $quantity = $this->decimalToInteger($item['quantity']);
@@ -1474,6 +1461,10 @@ class InvoiceController extends Controller
             $company = DB::table('companies')
                 ->where('id', $invoice->company_id)
                 ->first();
+        } elseif (empty($company->logo_path) && ! empty($invoice->company_id)) {
+            $company->logo_path = DB::table('companies')
+                ->where('id', $invoice->company_id)
+                ->value('logo_path');
         }
 
         $customer =
@@ -1502,7 +1493,10 @@ class InvoiceController extends Controller
         if (is_string($template)) {
             $template = json_decode($template);
         }
-        if (! is_object($template)) {
+        $resolvedTemplate = TemplateResolver::resolve($company, 'INVOICE', $invoice);
+        if ($resolvedTemplate) {
+            $template = $resolvedTemplate;
+        } elseif (! is_object($template)) {
             $template = DB::table('company_templates')
                 ->where('id', $invoice->template_id)
                 ->first();
@@ -1526,9 +1520,7 @@ class InvoiceController extends Controller
             )
             ->first();
 
-        $isVatEnabled = isset($invoice->vat_enabled)
-            ? (bool) $invoice->vat_enabled
-            : ((float) ($invoice->vat_amount ?? $invoice->tax_amount ?? 0) > 0);
+        $isVatEnabled = TemplateResolver::isVatInvoice($company, $invoice);
         $templateView = $isVatEnabled ? 'pdf.invoices.tax-invoice' : 'pdf.invoices.normal';
 
         $pdf = Pdf::loadView(
