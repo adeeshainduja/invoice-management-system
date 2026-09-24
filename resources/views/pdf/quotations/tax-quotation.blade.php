@@ -214,12 +214,28 @@
 <body>
 
 {{-- 1. HEADER --}}
-<div class="tax-header">
-    <h1>TAX QUOTATION</h1>
-    <div class="company-subtitle">
-        {{ $company->name }} &bull; VAT Registration No: {{ $company->vat_number ?? '-' }}
-    </div>
-</div>
+<table style="width: 100%; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 16px;">
+    <tr>
+        @php
+            $logoBase64 = null;
+            if (!empty($template->show_logo) && !empty($company->logo_path)) {
+                $logoBase64 = \App\Models\Company::resolveLogoBase64($company->logo_path);
+            }
+        @endphp
+        @if($logoBase64)
+            <td style="width: 25%; vertical-align: middle; text-align: left;">
+                <img src="{{ $logoBase64 }}" style="max-height: 55px; max-width: 160px;" alt="Company Logo">
+            </td>
+        @endif
+        <td style="vertical-align: middle; text-align: {{ $logoBase64 ? 'right' : 'center' }};">
+            <h1 style="font-size: 22px; font-weight: 800; margin: 0; letter-spacing: 1.5px; color: #0f172a; text-transform: uppercase;">TAX QUOTATION</h1>
+            <div class="company-subtitle" style="font-size: 11px; color: #475569; margin-top: 3px;">
+                {{ $company->name }} &bull; VAT Registration No: {{ $company->vat_number ?? '-' }}
+            </div>
+        </td>
+    </tr>
+</table>
+
 
 
 {{-- 2. SUPPLIER & PURCHASER SECTIONS --}}

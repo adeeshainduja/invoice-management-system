@@ -126,9 +126,22 @@
 <table class="header">
     <tr>
         <td>
+            @php
+                $logoBase64 = null;
+                if (!empty($template->show_logo) && !empty($company->logo_path)) {
+                    $logoBase64 = \App\Models\Company::resolveLogoBase64($company->logo_path);
+                }
+            @endphp
+            @if($logoBase64)
+                <div style="margin-bottom: 8px;">
+                    <img src="{{ $logoBase64 }}" style="max-height: 55px; max-width: 160px;" alt="Company Logo">
+                </div>
+            @endif
+
             <div class="company-name">
                 {{ $company->name ?? '' }}
             </div>
+
 
             <div>
                 {{ $company->address_line_1 ?? '' }}

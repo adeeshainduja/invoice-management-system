@@ -163,39 +163,23 @@
 
                         <div>
                             <label>Template *</label>
-                            @if($isVatEnabled)
+                            @php
+                                $resolvedQuoTpl = $company ? \App\Services\TemplateResolver::resolve($company, 'QUOTATION', $quotation) : null;
+                                $defaultQuoTemplateId = old('template_id', $quotation->template_id) ?: optional($resolvedQuoTpl)->id;
+                            @endphp
+
+                            @if(!auth()->user()->isAdmin())
                                 @php
-                                    $defaultTemplateId = old('template_id', $quotation->template_id)
-                                        ?: optional($templates->firstWhere('template_name', 'Tax Quotation Template'))->id
-                                        ?: optional($templates->firstWhere('is_default', 1))->id
-                                        ?: optional($templates->first())->id;
+                                    $lockedTemplateName = optional($templates->firstWhere('id', $defaultQuoTemplateId))->template_name
+                                        ?? (optional($resolvedQuoTpl)->template_name ?? 'Standard Template');
                                 @endphp
-                                <input type="hidden" name="template_id" value="{{ $defaultTemplateId }}">
-                                <select disabled class="form-control" style="background-color: #f3f4f6; cursor: not-allowed; color: #374151;">
-                                    <option selected>Tax Quotation Template</option>
-                                </select>
-                                <p style="margin-top: 5px; font-size: 12px; color: #059669; font-weight: 500; display: flex; align-items: center; gap: 4px;">
-                                    <i data-lucide="info" style="width: 14px; height: 14px;"></i>
-                                    VAT registered company - Tax template automatically applied
-                                </p>
-                            @elseif(!auth()->user()->isAdmin())
-                                @php
-                                    $userAssignedTemplate = auth()->user()->getAssignedQuotationTemplate($quotation->company_id);
-                                    $lockedTemplateId = old('template_id', $quotation->template_id)
-                                        ?: optional($userAssignedTemplate)->id
-                                        ?: optional($templates->firstWhere('is_default', 1))->id
-                                        ?: optional($templates->first())->id;
-                                    $lockedTemplateName = optional($templates->firstWhere('id', $lockedTemplateId))->template_name
-                                        ?: optional($userAssignedTemplate)->template_name
-                                        ?: 'Modern Quotation Template';
-                                @endphp
-                                <input type="hidden" name="template_id" value="{{ $lockedTemplateId }}">
+                                <input type="hidden" name="template_id" value="{{ $defaultQuoTemplateId }}">
                                 <select disabled class="form-control" style="background-color: #f3f4f6; cursor: not-allowed; color: #374151;">
                                     <option selected>{{ $lockedTemplateName }} (Assigned)</option>
                                 </select>
                                 <p style="margin-top: 5px; font-size: 12px; color: #2563eb; font-weight: 500; display: flex; align-items: center; gap: 4px;">
                                     <i data-lucide="lock" style="width: 14px; height: 14px;"></i>
-                                    Template assigned by administrator
+                                    Template assigned to company
                                 </p>
                             @else
                                 <select
@@ -206,9 +190,9 @@
                                     @foreach($templates as $tmpl)
                                         <option
                                             value="{{ $tmpl->id }}"
-                                            {{ old('template_id', $quotation->template_id) == $tmpl->id ? 'selected' : '' }}
+                                            {{ $defaultQuoTemplateId == $tmpl->id ? 'selected' : '' }}
                                         >
-                                            {{ $tmpl->template_name }}
+                                            {{ $tmpl->template_name }} {{ $tmpl->is_system ? '— System' : '— Custom' }}
                                         </option>
                                     @endforeach
                                 </select>
