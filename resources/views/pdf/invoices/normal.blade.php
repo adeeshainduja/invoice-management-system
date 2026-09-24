@@ -451,9 +451,19 @@
 </table>
 
 {{-- 2. CUSTOMER / ADDITIONAL INFORMATION --}}
+@php
+    $termsLine = !empty($invoice->terms_conditions)
+        ? \Illuminate\Support\Str::limit($invoice->terms_conditions, 60)
+        : (!empty($templateTerms) ? \Illuminate\Support\Str::limit($templateTerms, 60) : null);
+    $hasTaxId = !empty($customer->vat_number) || !empty($customer->registration_number);
+    $hasQuotationRef = !empty($invoice->quotation_id);
+    $hasReference = !empty($invoice->reference);
+    $hasSubject = !empty($invoice->subject);
+    $hasAdditionalInfo = $hasReference || $hasSubject || $hasTaxId || !empty($termsLine) || $hasQuotationRef;
+@endphp
 <table class="cards-table">
     <tr>
-        <td style="width: 49%; vertical-align: top; padding-right: 8px;">
+        <td style="width: {{ $hasAdditionalInfo ? '49%' : '100%' }}; vertical-align: top; {{ $hasAdditionalInfo ? 'padding-right: 8px;' : '' }}">
             <div class="info-card">
                 <div class="card-header">
                     BILL TO
@@ -502,6 +512,7 @@
             </div>
         </td>
 
+        @if($hasAdditionalInfo)
         <td style="width: 49%; vertical-align: top; padding-left: 8px;">
             <div class="info-card">
                 <div class="card-header">
@@ -509,32 +520,31 @@
                 </div>
                 <div class="card-body">
                     <table style="width: 100%; border-collapse: collapse; font-size: 9px;">
+                        @if($hasReference)
                         <tr>
                             <td style="width: 40%; color: #64748b; font-weight: 600; padding: 2px 0;">Reference:</td>
-                            <td style="width: 60%; font-weight: bold; padding: 2px 0;">{{ $invoice->reference ?: '-' }}</td>
+                            <td style="width: 60%; font-weight: bold; padding: 2px 0;">{{ $invoice->reference }}</td>
                         </tr>
+                        @endif
+                        @if($hasSubject)
                         <tr>
                             <td style="color: #64748b; font-weight: 600; padding: 2px 0;">Subject:</td>
-                            <td style="padding: 2px 0;">{{ $invoice->subject ?: '-' }}</td>
+                            <td style="padding: 2px 0;">{{ $invoice->subject }}</td>
                         </tr>
-                        @if(!empty($customer->vat_number) || !empty($customer->registration_number))
+                        @endif
+                        @if($hasTaxId)
                             <tr>
                                 <td style="color: #64748b; font-weight: 600; padding: 2px 0;">Customer Tax/ID:</td>
                                 <td style="padding: 2px 0;">{{ $customer->vat_number ?? $customer->registration_number }}</td>
                             </tr>
                         @endif
-                        @php
-                            $termsLine = !empty($invoice->terms_conditions)
-                                ? \Illuminate\Support\Str::limit($invoice->terms_conditions, 60)
-                                : (!empty($templateTerms) ? \Illuminate\Support\Str::limit($templateTerms, 60) : null);
-                        @endphp
                         @if($termsLine)
                             <tr>
                                 <td style="color: #64748b; font-weight: 600; padding: 2px 0;">Payment Terms:</td>
                                 <td style="padding: 2px 0;">{{ $termsLine }}</td>
                             </tr>
                         @endif
-                        @if(!empty($invoice->quotation_id))
+                        @if($hasQuotationRef)
                             <tr>
                                 <td style="color: #64748b; font-weight: 600; padding: 2px 0;">Quotation Ref:</td>
                                 <td style="padding: 2px 0;">{{ $invoice->quotation_number ?? 'Quotation #' . $invoice->quotation_id }}</td>
@@ -544,6 +554,7 @@
                 </div>
             </div>
         </td>
+        @endif
     </tr>
 </table>
 
@@ -685,6 +696,21 @@
 </table>
 
 {{-- 5. PAYMENT INFORMATION & BANK DETAILS --}}
+@php
+    $hasPayments = isset($payments) && count($payments) > 0;
+    $hasPaymentFields = ((float) ($invoice->amount_paid ?? 0) > 0) || !empty($invoice->payment_method) || !empty($invoice->payment_date) || !empty($invoice->payment_reference);
+    $hasPaymentData = $hasPayments || $hasPaymentFields;
+    $showPaymentInfo = is_object($template) ? ($template->show_payment_info ?? true) : ($template['show_payment_info'] ?? true);
+    if (isset($config['show_payment_info'])) {
+        $showPaymentInfo = (bool) $config['show_payment_info'];
+    }
+    $displayPaymentInfo = $showPaymentInfo && $hasPaymentData;
+
+    $hasBankData = isset($bank) && $bank && (!empty($bank->bank_name) || !empty($bank->bank_account_number) || !empty($bank->bank_account_name));
+    $displayBankDetails = $showBankDetails && $hasBankData;
+@endphp
+
+@if($displayPaymentInfo && $displayBankDetails)
 <table style="width: 100%; margin-bottom: 10px; page-break-inside: avoid;">
     <tr>
         <td style="width: 50%; vertical-align: top; padding-right: 6px;">
@@ -693,7 +719,7 @@
                     Payment Information
                 </div>
                 <div class="section-box-body">
-                    @if(isset($payments) && count($payments))
+                    @if($hasPayments)
                         <table class="payment-table">
                             <thead>
                             <tr>
@@ -714,8 +740,8 @@
                             @endforeach
                             </tbody>
                         </table>
-                    @elseif((float) ($invoice->amount_paid ?? 0) > 0)
-                        <div><strong>Amount Paid:</strong> {{ $currency }} {{ number_format($invoice->amount_paid, 2) }}</div>
+                    @elseif($hasPaymentFields)
+                        <div><strong>Amount Paid:</strong> {{ $currency }} {{ number_format($invoice->amount_paid ?? 0, 2) }}</div>
                         @if(!empty($invoice->payment_method))
                             <div><strong>Method:</strong> {{ str_replace('_', ' ', $invoice->payment_method) }}</div>
                         @endif
@@ -725,87 +751,202 @@
                         @if(!empty($invoice->payment_reference))
                             <div><strong>Reference:</strong> {{ $invoice->payment_reference }}</div>
                         @endif
-                    @else
-                        <div style="color: #64748b; font-style: italic;">No payments recorded yet.</div>
                     @endif
                 </div>
             </div>
         </td>
 
         <td style="width: 50%; vertical-align: top; padding-left: 6px;">
-            @if($showBankDetails && isset($bank) && $bank)
-                <div class="section-box">
-                    <div class="section-box-header">
-                        Bank Details
-                    </div>
-                    <div class="section-box-body">
-                        <div><strong>Bank Name:</strong> {{ $bank->bank_name }}</div>
-                        @if(!empty($bank->bank_branch))
-                            <div><strong>Branch:</strong> {{ $bank->bank_branch }}</div>
-                        @endif
-                        <div><strong>Account Name:</strong> {{ $bank->bank_account_name }}</div>
-                        <div><strong>Account Number:</strong> {{ $bank->bank_account_number }}</div>
-                        @if(!empty($bank->swift_code))
-                            <div><strong>SWIFT / BIC:</strong> {{ $bank->swift_code }}</div>
-                        @endif
-                    </div>
+            <div class="section-box">
+                <div class="section-box-header">
+                    Bank Details
                 </div>
-            @endif
+                <div class="section-box-body">
+                    @if(!empty($bank->bank_name))
+                        <div><strong>Bank Name:</strong> {{ $bank->bank_name }}</div>
+                    @endif
+                    @if(!empty($bank->bank_branch))
+                        <div><strong>Branch:</strong> {{ $bank->bank_branch }}</div>
+                    @endif
+                    @if(!empty($bank->bank_account_name))
+                        <div><strong>Account Name:</strong> {{ $bank->bank_account_name }}</div>
+                    @endif
+                    @if(!empty($bank->bank_account_number))
+                        <div><strong>Account Number:</strong> {{ $bank->bank_account_number }}</div>
+                    @endif
+                    @if(!empty($bank->swift_code))
+                        <div><strong>SWIFT / BIC:</strong> {{ $bank->swift_code }}</div>
+                    @endif
+                </div>
+            </div>
         </td>
     </tr>
 </table>
+@elseif($displayPaymentInfo)
+<table style="width: 100%; margin-bottom: 10px; page-break-inside: avoid;">
+    <tr>
+        <td style="width: 100%; vertical-align: top;">
+            <div class="section-box">
+                <div class="section-box-header">
+                    Payment Information
+                </div>
+                <div class="section-box-body">
+                    @if($hasPayments)
+                        <table class="payment-table">
+                            <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Method</th>
+                                <th>Ref</th>
+                                <th class="text-right">Amount</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach($payments as $payment)
+                                <tr>
+                                    <td>{{ \Carbon\Carbon::parse($payment->payment_date)->format('d M Y') }}</td>
+                                    <td>{{ str_replace('_', ' ', $payment->payment_method) }}</td>
+                                    <td>{{ $payment->reference ?: '-' }}</td>
+                                    <td class="text-right">{{ $currency }} {{ number_format($payment->amount, 2) }}</td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    @elseif($hasPaymentFields)
+                        <div><strong>Amount Paid:</strong> {{ $currency }} {{ number_format($invoice->amount_paid ?? 0, 2) }}</div>
+                        @if(!empty($invoice->payment_method))
+                            <div><strong>Method:</strong> {{ str_replace('_', ' ', $invoice->payment_method) }}</div>
+                        @endif
+                        @if(!empty($invoice->payment_date))
+                            <div><strong>Date:</strong> {{ \Carbon\Carbon::parse($invoice->payment_date)->format('d M Y') }}</div>
+                        @endif
+                        @if(!empty($invoice->payment_reference))
+                            <div><strong>Reference:</strong> {{ $invoice->payment_reference }}</div>
+                        @endif
+                    @endif
+                </div>
+            </div>
+        </td>
+    </tr>
+</table>
+@elseif($displayBankDetails)
+<table style="width: 100%; margin-bottom: 10px; page-break-inside: avoid;">
+    <tr>
+        <td style="width: 100%; vertical-align: top;">
+            <div class="section-box">
+                <div class="section-box-header">
+                    Bank Details
+                </div>
+                <div class="section-box-body">
+                    @if(!empty($bank->bank_name))
+                        <div><strong>Bank Name:</strong> {{ $bank->bank_name }}</div>
+                    @endif
+                    @if(!empty($bank->bank_branch))
+                        <div><strong>Branch:</strong> {{ $bank->bank_branch }}</div>
+                    @endif
+                    @if(!empty($bank->bank_account_name))
+                        <div><strong>Account Name:</strong> {{ $bank->bank_account_name }}</div>
+                    @endif
+                    @if(!empty($bank->bank_account_number))
+                        <div><strong>Account Number:</strong> {{ $bank->bank_account_number }}</div>
+                    @endif
+                    @if(!empty($bank->swift_code))
+                        <div><strong>SWIFT / BIC:</strong> {{ $bank->swift_code }}</div>
+                    @endif
+                </div>
+            </div>
+        </td>
+    </tr>
+</table>
+@endif
 
 {{-- 6. TERMS & CONDITIONS (LEFT ~68%) + AUTHORIZED SIGNATURE (RIGHT ~32%) --}}
 @php
-    $termsToDisplay = !empty($invoice->terms_conditions) ? $invoice->terms_conditions : $templateTerms;
+    $termsToDisplay = trim(!empty($invoice->terms_conditions) ? $invoice->terms_conditions : ($templateTerms ?? ''));
+    $displayTerms = !empty($termsToDisplay);
+
+    $hasSignatureData = !empty($signatureBase64);
+    $displaySignature = $showSignature && $hasSignatureData;
 @endphp
 
+@if($displayTerms && $displaySignature)
 <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px; page-break-inside: avoid;">
     <tr>
-        {{-- LEFT COLUMN: Terms & Conditions (~68% or 100% if signature hidden) --}}
-        <td style="width: {{ $showSignature ? '68%' : '100%' }}; vertical-align: top; {{ $showSignature ? 'padding-right: 8px;' : '' }}">
+        <td style="width: 68%; vertical-align: top; padding-right: 8px;">
             <div class="section-box" style="min-height: 85px;">
                 <div class="section-box-header">
                     TERMS & CONDITIONS
                 </div>
                 <div class="section-box-body" style="padding: 8px 10px; font-size: 8.5px; line-height: 1.4;">
-                    @if(!empty($termsToDisplay))
-                        {!! nl2br(e($termsToDisplay)) !!}
-                    @else
-                        <span style="color: #94a3b8; font-style: italic;">Standard terms apply. Payment due upon receipt.</span>
-                    @endif
+                    {!! nl2br(e($termsToDisplay)) !!}
                 </div>
             </div>
         </td>
 
-        {{-- RIGHT COLUMN: Compact Authorized Signature (~32%) --}}
-        @if($showSignature)
-            <td style="width: 32%; vertical-align: top; padding-left: 8px;">
-                <div class="section-box" style="min-height: 85px;">
-                    <div class="section-box-header">
-                        AUTHORIZED SIGNATURE
-                    </div>
-                    <div class="section-box-body sig-container" style="padding: 8px 10px; text-align: center;">
-                        @if($signatureBase64)
-                            <div style="height: 35px; margin-bottom: 2px;">
-                                <img src="{{ $signatureBase64 }}" style="max-height: 35px; max-width: 130px; display: block; margin: 0 auto;" alt="Signature">
-                            </div>
-                            <div class="sig-line" style="margin: 2px auto 4px auto; width: 130px; border-bottom: 1px solid #64748b;"></div>
-                        @else
-                            <div class="sig-line" style="margin: 30px auto 4px auto; width: 130px; border-bottom: 1px solid #64748b;"></div>
-                        @endif
-                        <div style="font-weight: bold; color: #334155; font-size: 8.5px;">Authorized Signatory</div>
-                        <div style="font-size: 8px; color: #64748b;">{{ $company->name ?? '' }}</div>
-                    </div>
+        <td style="width: 32%; vertical-align: top; padding-left: 8px;">
+            <div class="section-box" style="min-height: 85px;">
+                <div class="section-box-header">
+                    AUTHORIZED SIGNATURE
                 </div>
-            </td>
-        @endif
+                <div class="section-box-body sig-container" style="padding: 8px 10px; text-align: center;">
+                    <div style="height: 35px; margin-bottom: 2px;">
+                        <img src="{{ $signatureBase64 }}" style="max-height: 35px; max-width: 130px; display: block; margin: 0 auto;" alt="Signature">
+                    </div>
+                    <div class="sig-line" style="margin: 2px auto 4px auto; width: 130px; border-bottom: 1px solid #64748b;"></div>
+                    <div style="font-weight: bold; color: #334155; font-size: 8.5px;">Authorized Signatory</div>
+                    <div style="font-size: 8px; color: #64748b;">{{ $company->name ?? '' }}</div>
+                </div>
+            </div>
+        </td>
     </tr>
 </table>
+@elseif($displayTerms)
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 10px; page-break-inside: avoid;">
+    <tr>
+        <td style="width: 100%; vertical-align: top;">
+            <div class="section-box">
+                <div class="section-box-header">
+                    TERMS & CONDITIONS
+                </div>
+                <div class="section-box-body" style="padding: 8px 10px; font-size: 8.5px; line-height: 1.4;">
+                    {!! nl2br(e($termsToDisplay)) !!}
+                </div>
+            </div>
+        </td>
+    </tr>
+</table>
+@elseif($displaySignature)
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 10px; page-break-inside: avoid;">
+    <tr>
+        <td style="width: 68%;"></td>
+        <td style="width: 32%; vertical-align: top;">
+            <div class="section-box" style="min-height: 85px;">
+                <div class="section-box-header">
+                    AUTHORIZED SIGNATURE
+                </div>
+                <div class="section-box-body sig-container" style="padding: 8px 10px; text-align: center;">
+                    <div style="height: 35px; margin-bottom: 2px;">
+                        <img src="{{ $signatureBase64 }}" style="max-height: 35px; max-width: 130px; display: block; margin: 0 auto;" alt="Signature">
+                    </div>
+                    <div class="sig-line" style="margin: 2px auto 4px auto; width: 130px; border-bottom: 1px solid #64748b;"></div>
+                    <div style="font-weight: bold; color: #334155; font-size: 8.5px;">Authorized Signatory</div>
+                    <div style="font-size: 8px; color: #64748b;">{{ $company->name ?? '' }}</div>
+                </div>
+            </div>
+        </td>
+    </tr>
+</table>
+@endif
 
 {{-- 7. FOOTER --}}
+@php
+    $hasFooterText = !empty(trim($footerText ?? ''));
+    $hasCompanyContact = !empty($company->name) || !empty($company->website) || !empty($company->phone) || !empty($company->email);
+    $displayFooter = $hasFooterText || $hasCompanyContact;
+@endphp
+@if($displayFooter)
 <div class="footer">
-    @if(!empty($footerText))
+    @if($hasFooterText)
         <div style="margin-bottom: 4px; color: #475569;">
             {!! nl2br(e($footerText)) !!}
         </div>
@@ -815,6 +956,7 @@
         Thank you for your business!
     </div>
 
+    @if($hasCompanyContact)
     <div>
         {{ $company->name ?? '' }}
         @if(!empty($company->website))
@@ -827,7 +969,9 @@
             • {{ $company->email }}
         @endif
     </div>
+    @endif
 </div>
+@endif
 
 </body>
 </html>

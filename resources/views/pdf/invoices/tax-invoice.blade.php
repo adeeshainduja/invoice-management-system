@@ -509,53 +509,77 @@
 
 
 {{-- 7. PAYMENT DETAILS --}}
-@if(isset($payments) && count($payments))
+@php
+    $hasPayments = isset($payments) && count($payments) > 0;
+    $hasPaymentFields = ((float) ($invoice->amount_paid ?? 0) > 0) || !empty($invoice->payment_method) || !empty($invoice->payment_date) || !empty($invoice->payment_reference);
+    $hasPaymentData = $hasPayments || $hasPaymentFields;
+    $showPaymentInfo = is_object($template) ? ($template->show_payment_info ?? true) : ($template['show_payment_info'] ?? true);
+    $displayPaymentInfo = $showPaymentInfo && $hasPaymentData;
+@endphp
+@if($displayPaymentInfo)
     <div class="payment-box">
         <div class="box-title">Payment Details</div>
-        <table class="payment-table">
-            <thead>
-            <tr>
-                <th>Date</th>
-                <th>Payment Method</th>
-                <th>Reference No.</th>
-                <th class="right">Amount Paid</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach($payments as $payment)
+        @if($hasPayments)
+            <table class="payment-table">
+                <thead>
                 <tr>
-                    <td>{{ \Carbon\Carbon::parse($payment->payment_date)->format('d/m/Y') }}</td>
-                    <td>{{ ucwords(strtolower(str_replace('_', ' ', $payment->payment_method))) }}</td>
-                    <td>{{ $payment->reference ?? '-' }}</td>
-                    <td class="right">{{ $company->currency }} {{ number_format($payment->amount, 2) }}</td>
+                    <th>Date</th>
+                    <th>Payment Method</th>
+                    <th>Reference No.</th>
+                    <th class="right">Amount Paid</th>
                 </tr>
-            @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                @foreach($payments as $payment)
+                    <tr>
+                        <td>{{ \Carbon\Carbon::parse($payment->payment_date)->format('d/m/Y') }}</td>
+                        <td>{{ ucwords(strtolower(str_replace('_', ' ', $payment->payment_method))) }}</td>
+                        <td>{{ $payment->reference ?? '-' }}</td>
+                        <td class="right">{{ $company->currency }} {{ number_format($payment->amount, 2) }}</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        @else
+            <div style="font-size: 10px; padding: 4px 0;">
+                <strong>Amount Paid:</strong> {{ $company->currency }} {{ number_format($invoice->amount_paid ?? 0, 2) }}
+                @if(!empty($invoice->payment_method)) &bull; <strong>Method:</strong> {{ ucwords(strtolower(str_replace('_', ' ', $invoice->payment_method))) }} @endif
+                @if(!empty($invoice->payment_date)) &bull; <strong>Date:</strong> {{ \Carbon\Carbon::parse($invoice->payment_date)->format('d/m/Y') }} @endif
+                @if(!empty($invoice->payment_reference)) &bull; <strong>Ref:</strong> {{ $invoice->payment_reference }} @endif
+            </div>
+        @endif
     </div>
 @endif
 
 
 {{-- BANK DETAILS --}}
-@if(($template->show_bank_details ?? false) && isset($bank) && $bank)
+@php
+    $showBankDetails = is_object($template) ? !empty($template->show_bank_details) : !empty($template['show_bank_details']);
+    $hasBankDetails = isset($bank) && $bank && (!empty($bank->bank_name) || !empty($bank->bank_account_number) || !empty($bank->bank_account_name));
+    $displayBankDetails = $showBankDetails && $hasBankDetails;
+@endphp
+@if($displayBankDetails)
     <div class="bank-box">
         <div class="box-title">Bank & Remittance Details</div>
         <div style="font-size: 10px;">
             <strong>Bank:</strong> {{ $bank->bank_name }} &bull;
             <strong>Account Name:</strong> {{ $bank->bank_account_name }} &bull;
             <strong>Account Number:</strong> {{ $bank->bank_account_number }}
-            @if($bank->bank_branch) &bull; <strong>Branch:</strong> {{ $bank->bank_branch }} @endif
-            @if($bank->swift_code) &bull; <strong>SWIFT:</strong> {{ $bank->swift_code }} @endif
+            @if(!empty($bank->bank_branch)) &bull; <strong>Branch:</strong> {{ $bank->bank_branch }} @endif
+            @if(!empty($bank->swift_code)) &bull; <strong>SWIFT:</strong> {{ $bank->swift_code }} @endif
         </div>
     </div>
 @endif
 
 
 {{-- TERMS & CONDITIONS --}}
-@if(!empty($invoice->terms_conditions))
+@php
+    $taxTerms = trim(!empty($invoice->terms_conditions) ? $invoice->terms_conditions : ($template->terms_conditions ?? ''));
+@endphp
+@if(!empty($taxTerms))
     <div style="margin-top: 10px; font-size: 9.5px; color: #475569;">
         <strong>Terms & Conditions:</strong><br>
-        {!! nl2br(e($invoice->terms_conditions)) !!}
+        {!! nl2br(e($taxTerms)) !!}
     </div>
 @endif
 
@@ -563,7 +587,7 @@
 {{-- FOOTER --}}
 <div class="footer">
     This is a computer-generated Tax Invoice and requires no physical signature.
-    @if(!empty($template->footer_text))
+    @if(!empty(trim($template->footer_text ?? '')))
         <br>{!! nl2br(e($template->footer_text)) !!}
     @endif
 </div>
