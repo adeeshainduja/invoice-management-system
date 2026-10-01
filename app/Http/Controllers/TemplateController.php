@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ActivityLogger;
+use App\Services\CompanyContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -14,21 +15,13 @@ class TemplateController extends Controller
         abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
 
         if ($request->filled('company_id')) {
-            abort_if(! $user->hasCompanyAccess($request->integer('company_id')), 403, 'Unauthorized company access.');
+            $reqId = $request->integer('company_id');
+            abort_if(! $user->hasCompanyAccess($reqId), 403, 'Unauthorized company access.');
+            CompanyContext::setSelectedCompanyId($reqId, $user);
         }
 
-        $companyList = $user->isAdmin()
-            ? DB::table('companies')
-                ->where('status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['id', 'name'])
-            : $user->accessibleCompanies()
-                ->where('companies.status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['companies.id', 'companies.name']);
-
-        $companyId = $request->integer('company_id')
-            ?: optional($companyList->first())->id;
+        $companyList = CompanyContext::getAccessibleCompanies($user);
+        $companyId = CompanyContext::getSelectedCompanyId($user);
 
         $docType = $request->query('document_type');
 
@@ -90,21 +83,13 @@ class TemplateController extends Controller
         abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
 
         if ($request->filled('company_id')) {
-            abort_if(! $user->hasCompanyAccess($request->integer('company_id')), 403, 'Unauthorized company access.');
+            $reqId = $request->integer('company_id');
+            abort_if(! $user->hasCompanyAccess($reqId), 403, 'Unauthorized company access.');
+            CompanyContext::setSelectedCompanyId($reqId, $user);
         }
 
-        $companyList = $user->isAdmin()
-            ? DB::table('companies')
-                ->where('status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['id', 'name'])
-            : $user->accessibleCompanies()
-                ->where('companies.status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['companies.id', 'companies.name']);
-
-        $companyId = $request->integer('company_id')
-            ?: optional($companyList->first())->id;
+        $companyList = CompanyContext::getAccessibleCompanies($user);
+        $companyId = CompanyContext::getSelectedCompanyId($user);
 
         $company = null;
 
@@ -536,20 +521,15 @@ class TemplateController extends Controller
             abort_if(! $user->isAdmin(), 403, 'Administrator access required.');
         }
 
-        // Deactivate the template without physically deleting the database record
-        DB::table('company_templates')->where('id', $id)->update([
-            'is_active' => false,
-            'is_default' => 0,
-            'updated_at' => now(),
-        ]);
+        DB::table('company_templates')->where('id', $id)->delete();
 
         ActivityLogger::log(
-            'DEACTIVATE',
+            'DELETE',
             'Template',
             $id,
             $template->company_id,
-            ['template_name' => $template->template_name, 'is_active' => true],
-            ['is_active' => false]
+            ['template_name' => $template->template_name],
+            null
         );
 
         return redirect()->route('templates.index', ['company_id' => $template->company_id])

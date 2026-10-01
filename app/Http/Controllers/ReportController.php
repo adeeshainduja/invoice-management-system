@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\Quotation;
+use App\Services\CompanyContext;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,17 +24,13 @@ class ReportController extends Controller
         abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
 
         if ($request->filled('company_id')) {
-            abort_if(! $user->hasCompanyAccess($request->integer('company_id')), 403, 'Unauthorized company access.');
+            $reqId = $request->integer('company_id');
+            abort_if(! $user->hasCompanyAccess($reqId), 403, 'Unauthorized company access.');
+            CompanyContext::setSelectedCompanyId($reqId, $user);
         }
 
-        $companies = $user->isAdmin()
-            ? Company::where('status', 'ACTIVE')->orderBy('name')->get(['id', 'name', 'currency'])
-            : $user->accessibleCompanies()->where('companies.status', 'ACTIVE')->orderBy('name')->get(['companies.id', 'companies.name', 'companies.currency']);
-
-        $companyId = $request->filled('company_id')
-            ? $request->integer('company_id')
-            : optional($companies->first())->id;
-
+        $companies = CompanyContext::getAccessibleCompanies($user);
+        $companyId = CompanyContext::getSelectedCompanyId($user);
         $selectedCompany = $companies->firstWhere('id', $companyId);
         $currency = $selectedCompany->currency ?? 'LKR';
 
