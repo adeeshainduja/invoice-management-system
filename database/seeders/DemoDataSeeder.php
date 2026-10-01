@@ -777,6 +777,8 @@ class DemoDataSeeder extends Seeder
             'customer_name' => $customer->customer_name,
             'business_name' => $customer->business_name,
             'registration_number' => $customer->registration_number,
+            'tin_number' => $customer->tin_number,
+            'vat_number' => $customer->vat_number,
             'email' => $customer->email,
             'phone' => $customer->phone,
             'address_line_1' => $customer->address_line_1,

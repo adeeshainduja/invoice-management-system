@@ -725,6 +725,22 @@
                 </div>
             @endif
 
+            @if(!empty($customer->tin_number))
+                <div class="customer-line">
+                    TIN: {{ $customer->tin_number }}
+                </div>
+            @endif
+
+            @if(!empty($customer->vat_number))
+                <div class="customer-line">
+                    VAT No: {{ $customer->vat_number }}
+                </div>
+            @elseif(!empty($customer->registration_number))
+                <div class="customer-line">
+                    Reg No: {{ $customer->registration_number }}
+                </div>
+            @endif
+
         </div>
 
     </div>
