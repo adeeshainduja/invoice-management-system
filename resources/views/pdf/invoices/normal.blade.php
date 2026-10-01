@@ -455,7 +455,7 @@
     $termsLine = !empty($invoice->terms_conditions)
         ? \Illuminate\Support\Str::limit($invoice->terms_conditions, 60)
         : (!empty($templateTerms) ? \Illuminate\Support\Str::limit($templateTerms, 60) : null);
-    $hasTaxId = !empty($customer->vat_number) || !empty($customer->registration_number);
+    $hasTaxId = !empty($customer->tin_number) || !empty($customer->vat_number) || !empty($customer->registration_number);
     $hasQuotationRef = !empty($invoice->quotation_id);
     $hasReference = !empty($invoice->reference);
     $hasSubject = !empty($invoice->subject);
@@ -499,6 +499,11 @@
                         <div>Email: {{ $customer->email }}</div>
                     @endif
 
+                    @if(!empty($customer->tin_number))
+                        <div style="margin-top: 3px; font-weight: 600;">
+                            TIN: {{ $customer->tin_number }}
+                        </div>
+                    @endif
                     @if(!empty($customer->vat_number))
                         <div style="margin-top: 3px; font-weight: 600;">
                             VAT No: {{ $customer->vat_number }}
@@ -532,10 +537,21 @@
                             <td style="padding: 2px 0;">{{ $invoice->subject }}</td>
                         </tr>
                         @endif
-                        @if($hasTaxId)
+                        @if(!empty($customer->tin_number))
                             <tr>
-                                <td style="color: #64748b; font-weight: 600; padding: 2px 0;">Customer Tax/ID:</td>
-                                <td style="padding: 2px 0;">{{ $customer->vat_number ?? $customer->registration_number }}</td>
+                                <td style="color: #64748b; font-weight: 600; padding: 2px 0;">Customer TIN:</td>
+                                <td style="padding: 2px 0;">{{ $customer->tin_number }}</td>
+                            </tr>
+                        @endif
+                        @if(!empty($customer->vat_number))
+                            <tr>
+                                <td style="color: #64748b; font-weight: 600; padding: 2px 0;">Customer VAT:</td>
+                                <td style="padding: 2px 0;">{{ $customer->vat_number }}</td>
+                            </tr>
+                        @elseif(!empty($customer->registration_number))
+                            <tr>
+                                <td style="color: #64748b; font-weight: 600; padding: 2px 0;">Customer Reg:</td>
+                                <td style="padding: 2px 0;">{{ $customer->registration_number }}</td>
                             </tr>
                         @endif
                         @if($termsLine)
