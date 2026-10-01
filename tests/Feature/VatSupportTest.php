@@ -508,9 +508,9 @@ test('quotation PDF generates properly for VAT and non-VAT companies', function 
 
 test('NumberToWordsHelper spells amounts correctly', function () {
     expect(NumberToWordsHelper::spell(33512, 'LKR'))
-        ->toBe('Thirty Three Thousand Five Hundred Twelve and 00/100 LKR')
+        ->toBe('Thirty-three thousand five hundred twelve rupees only.')
         ->and(NumberToWordsHelper::spell(28400.50, 'LKR'))
-        ->toBe('Twenty Eight Thousand Four Hundred and 50/100 LKR');
+        ->toBe('Twenty-eight thousand four hundred rupees and fifty cents only.');
 });
 
 test('TEST 1: invoice create view locks template to Tax Invoice Template when company VAT enabled', function () {
