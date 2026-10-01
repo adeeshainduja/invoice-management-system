@@ -1,8 +1,4 @@
 @php
-    $companyParam = request('company_id')
-        ? ['company_id' => request('company_id')]
-        : [];
-
     $user = auth()->user();
 @endphp
 
@@ -27,7 +23,7 @@
             {{-- DASHBOARD --}}
             @if($user->hasPermission('dashboard.view'))
                 <a
-                    href="{{ route('dashboard', $companyParam) }}"
+                    href="{{ route('dashboard') }}"
                     class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"
                 >
                     <i data-lucide="house"></i>
@@ -49,7 +45,7 @@
             {{-- CUSTOMERS --}}
             @if($user->hasPermission('customers.view'))
                 <a
-                    href="{{ route('customers.index', $companyParam) }}"
+                    href="{{ route('customers.index') }}"
                     class="{{ request()->routeIs('customers.*') ? 'active' : '' }}"
                 >
                     <i data-lucide="users"></i>
@@ -60,7 +56,7 @@
             {{-- QUOTATIONS --}}
             @if($user->hasPermission('quotations.view'))
                 <a
-                    href="{{ route('quotations.index', $companyParam) }}"
+                    href="{{ route('quotations.index') }}"
                     class="{{ request()->routeIs('quotations.*') ? 'active' : '' }}"
                 >
                     <i data-lucide="file-text"></i>
@@ -71,7 +67,7 @@
             {{-- INVOICES --}}
             @if($user->hasPermission('invoices.view'))
                 <a
-                    href="{{ route('invoices.index', $companyParam) }}"
+                    href="{{ route('invoices.index') }}"
                     class="{{ request()->routeIs('invoices.*') ? 'active' : '' }}"
                 >
                     <i data-lucide="receipt-text"></i>
@@ -82,7 +78,7 @@
             {{-- PAYMENTS --}}
             @if($user->hasPermission('payments.view'))
                 <a
-                    href="{{ route('payments.index', $companyParam) }}"
+                    href="{{ route('payments.index') }}"
                     class="{{ request()->routeIs('payments.*') ? 'active' : '' }}"
                 >
                     <i data-lucide="credit-card"></i>
@@ -93,7 +89,7 @@
             {{-- TEMPLATES --}}
             @if($user->hasPermission('templates.view'))
                 <a
-                    href="{{ route('templates.index', $companyParam) }}"
+                    href="{{ route('templates.index') }}"
                     class="{{ request()->routeIs('templates.*') ? 'active' : '' }}"
                 >
                     <i data-lucide="notebook-tabs"></i>
@@ -104,7 +100,7 @@
             {{-- REPORTS --}}
             @if($user->hasPermission('reports.view'))
                 <a
-                    href="{{ route('reports.index', $companyParam) }}"
+                    href="{{ route('reports.index') }}"
                     class="{{ request()->routeIs('reports.*') ? 'active' : '' }}"
                 >
                     <i data-lucide="bar-chart"></i>

@@ -12,7 +12,7 @@ function escapeHtml(str) {
         .replace(/'/g, '&#039;');
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+function initDashboardPeriodFilter() {
     const periodForm = document.getElementById('dashboardPeriodForm');
     const btnApply = document.getElementById('btnFilterApply');
     const monthSelect = document.getElementById('filterMonth');
@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const companyInput = document.getElementById('filterCompanyId');
 
     if (!periodForm || !btnApply || !monthSelect || !yearSelect) return;
+    if (periodForm._spaInitialized) return;
+    periodForm._spaInitialized = true;
 
     periodForm.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -205,4 +207,12 @@ document.addEventListener('DOMContentLoaded', function () {
             btnApply.innerHTML = originalBtnText;
         });
     });
-});
+}
+
+window.initDashboardPeriodFilter = initDashboardPeriodFilter;
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDashboardPeriodFilter);
+} else {
+    initDashboardPeriodFilter();
+}
