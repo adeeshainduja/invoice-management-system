@@ -154,47 +154,75 @@ class CompanyController extends Controller
                 'updated_at' => now(),
             ]);
 
-            // Available quotation templates for the company
-$quotationTemplates = DB::table('company_templates')
-    ->whereIn('document_type', ['QUOTATION', 'BOTH'])
-    ->where(function ($query) use ($companyId) {
-        $query->where('is_system', true)
-            ->orWhere(function ($q) use ($companyId) {
-                $q->where('is_system', false)
-                    ->where('company_id', $companyId)
-                    ->where('is_active', true);
-            });
-    })
-    ->orderByRaw("
-        CASE
-            WHEN system_key = 'STANDARD' THEN 1
-            ELSE 2
-        END
-    ")
-    ->orderBy('template_name')
-    ->get();
+            // Validate quotation template
+            $assignedQId = null;
+            if ($quotationTemplateId) {
+                $qTemplate = DB::table('company_templates')->where('id', $quotationTemplateId)->first();
+                if ($qTemplate && in_array($qTemplate->document_type, ['QUOTATION', 'BOTH']) && ($qTemplate->is_system || $qTemplate->is_active)) {
+                    if ($qTemplate->is_system || $qTemplate->company_id === null || $qTemplate->company_id == $companyId) {
+                        $assignedQId = $qTemplate->id;
+                    } elseif (! $qTemplate->is_system) {
+                        // Clone custom template for the new company so it belongs to this company
+                        $assignedQId = DB::table('company_templates')->insertGetId([
+                            'company_id' => $companyId,
+                            'document_type' => $qTemplate->document_type,
+                            'template_name' => $qTemplate->template_name,
+                            'header_text' => $qTemplate->header_text,
+                            'footer_text' => $qTemplate->footer_text,
+                            'terms_conditions' => $qTemplate->terms_conditions,
+                            'show_logo' => $qTemplate->show_logo,
+                            'show_bank_details' => $qTemplate->show_bank_details,
+                            'show_vat' => $qTemplate->show_vat,
+                            'show_signature' => $qTemplate->show_signature,
+                            'template_config' => $qTemplate->template_config,
+                            'is_default' => 1,
+                            'is_system' => 0,
+                            'system_key' => null,
+                            'is_active' => 1,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+                }
+            }
+            if (! $assignedQId) {
+                $assignedQId = TemplateResolver::getStandardTemplate()->id;
+            }
 
-
-// Available invoice templates for the company
-$invoiceTemplates = DB::table('company_templates')
-    ->whereIn('document_type', ['INVOICE', 'BOTH'])
-    ->where(function ($query) use ($companyId) {
-        $query->where('is_system', true)
-            ->orWhere(function ($q) use ($companyId) {
-                $q->where('is_system', false)
-                    ->where('company_id', $companyId)
-                    ->where('is_active', true);
-            });
-    })
-    ->orderByRaw("
-        CASE
-            WHEN system_key = 'STANDARD' THEN 1
-            WHEN system_key = 'VAT_TAX' THEN 2
-            ELSE 3
-        END
-    ")
-    ->orderBy('template_name')
-    ->get();
+            // Validate invoice template
+            $assignedIId = null;
+            if ($invoiceTemplateId) {
+                $iTemplate = DB::table('company_templates')->where('id', $invoiceTemplateId)->first();
+                if ($iTemplate && in_array($iTemplate->document_type, ['INVOICE', 'BOTH']) && ($iTemplate->is_system || $iTemplate->is_active)) {
+                    if ($iTemplate->is_system || $iTemplate->company_id === null || $iTemplate->company_id == $companyId) {
+                        $assignedIId = $iTemplate->id;
+                    } elseif (! $iTemplate->is_system) {
+                        // Clone custom template for the new company so it belongs to this company
+                        $assignedIId = DB::table('company_templates')->insertGetId([
+                            'company_id' => $companyId,
+                            'document_type' => $iTemplate->document_type,
+                            'template_name' => $iTemplate->template_name,
+                            'header_text' => $iTemplate->header_text,
+                            'footer_text' => $iTemplate->footer_text,
+                            'terms_conditions' => $iTemplate->terms_conditions,
+                            'show_logo' => $iTemplate->show_logo,
+                            'show_bank_details' => $iTemplate->show_bank_details,
+                            'show_vat' => $iTemplate->show_vat,
+                            'show_signature' => $iTemplate->show_signature,
+                            'template_config' => $iTemplate->template_config,
+                            'is_default' => 1,
+                            'is_system' => 0,
+                            'system_key' => null,
+                            'is_active' => 1,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+                }
+            }
+            if (! $assignedIId) {
+                $assignedIId = TemplateResolver::getStandardTemplate()->id;
+            }
 
             DB::table('companies')->where('id', $companyId)->update([
                 'quotation_template_id' => $assignedQId,
