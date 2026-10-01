@@ -172,40 +172,38 @@
                     >
 
 
-                    <div class="two-columns">
+                    <label>
+                        Registration Number
+                    </label>
 
-                        <div>
+                    <input
+                        type="text"
+                        name="registration_number"
+                        value="{{ old('registration_number') }}"
+                        placeholder="Enter registration number"
+                    >
 
-                            <label>
-                                Registration Number
-                            </label>
+                    <label>
+                        TIN Number
+                    </label>
 
-                            <input
-                                type="text"
-                                name="registration_number"
-                                value="{{ old('registration_number') }}"
-                                placeholder="Enter registration number"
-                            >
+                    <input
+                        type="text"
+                        name="tin_number"
+                        value="{{ old('tin_number') }}"
+                        placeholder="Enter TIN number"
+                    >
 
-                        </div>
+                    <label>
+                        VAT Number
+                    </label>
 
-
-                        <div>
-
-                            <label>
-                                VAT Number
-                            </label>
-
-                            <input
-                                type="text"
-                                name="vat_number"
-                                value="{{ old('vat_number') }}"
-                                placeholder="Enter VAT number"
-                            >
-
-                        </div>
-
-                    </div>
+                    <input
+                        type="text"
+                        name="vat_number"
+                        value="{{ old('vat_number') }}"
+                        placeholder="Enter VAT number"
+                    >
 
                 </section>
 

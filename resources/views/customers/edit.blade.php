@@ -154,35 +154,38 @@
                         required
                     >
 
-                    <div class="two-columns">
+                    <label>
+                        Registration Number
+                    </label>
 
-                        <div>
-                            <label>
-                                Registration Number
-                            </label>
+                    <input
+                        type="text"
+                        name="registration_number"
+                        value="{{ old('registration_number', $customer->registration_number) }}"
+                        placeholder="Enter registration number"
+                    >
 
-                            <input
-                                type="text"
-                                name="registration_number"
-                                value="{{ old('registration_number', $customer->registration_number) }}"
-                                placeholder="Enter registration number"
-                            >
-                        </div>
+                    <label>
+                        TIN Number
+                    </label>
 
-                        <div>
-                            <label>
-                                VAT Number
-                            </label>
+                    <input
+                        type="text"
+                        name="tin_number"
+                        value="{{ old('tin_number', $customer->tin_number) }}"
+                        placeholder="Enter TIN number"
+                    >
 
-                            <input
-                                type="text"
-                                name="vat_number"
-                                value="{{ old('vat_number', $customer->vat_number) }}"
-                                placeholder="Enter VAT number"
-                            >
-                        </div>
+                    <label>
+                        VAT Number
+                    </label>
 
-                    </div>
+                    <input
+                        type="text"
+                        name="vat_number"
+                        value="{{ old('vat_number', $customer->vat_number) }}"
+                        placeholder="Enter VAT number"
+                    >
 
                 </section>
 
