@@ -327,64 +327,72 @@
 @section('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-window.dashboardMonthlyChart = new Chart(document.getElementById('monthlyChart'), {
-    type: 'bar',
-    data: {
-        labels: @json($monthlyLabels),
-        datasets: [
-            {
-                label: 'Quotations',
-                data: @json($monthlyQuotations),
-                backgroundColor: '#2f80ed'
-            },
-            {
-                label: 'Invoices',
-                data: @json($monthlyInvoices),
-                backgroundColor: '#34bd8a'
-            }
-        ]
-    },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false
-    }
-});
-
-
-window.dashboardInvoiceChart = new Chart(document.getElementById('invoiceChart'), {
-    type: 'doughnut',
-
-    data: {
-        labels: ['Paid', 'Partial', 'Unpaid'],
-
-        datasets: [{
-            data: [
-                {{ $invoiceStatus->paid ?? 0 }},
-                {{ $invoiceStatus->partial ?? 0 }},
-                {{ $invoiceStatus->unpaid ?? 0 }}
-            ],
-
-            backgroundColor: [
-                '#34bd8a',
-                '#2f80ed',
-                '#ffba21'
-            ],
-
-            borderWidth: 0
-        }]
-    },
-
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '66%',
-        plugins: {
-            legend: {
-                display: false
-            }
+(function() {
+    var monthlyCanvas = document.getElementById('monthlyChart');
+    if (monthlyCanvas) {
+        if (window.dashboardMonthlyChart && typeof window.dashboardMonthlyChart.destroy === 'function') {
+            window.dashboardMonthlyChart.destroy();
         }
+        window.dashboardMonthlyChart = new Chart(monthlyCanvas, {
+            type: 'bar',
+            data: {
+                labels: @json($monthlyLabels),
+                datasets: [
+                    {
+                        label: 'Quotations',
+                        data: @json($monthlyQuotations),
+                        backgroundColor: '#2f80ed'
+                    },
+                    {
+                        label: 'Invoices',
+                        data: @json($monthlyInvoices),
+                        backgroundColor: '#34bd8a'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
     }
-});
+
+    var invoiceCanvas = document.getElementById('invoiceChart');
+    if (invoiceCanvas) {
+        if (window.dashboardInvoiceChart && typeof window.dashboardInvoiceChart.destroy === 'function') {
+            window.dashboardInvoiceChart.destroy();
+        }
+        window.dashboardInvoiceChart = new Chart(invoiceCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: ['Paid', 'Partial', 'Unpaid'],
+                datasets: [{
+                    data: [
+                        {{ $invoiceStatus->paid ?? 0 }},
+                        {{ $invoiceStatus->partial ?? 0 }},
+                        {{ $invoiceStatus->unpaid ?? 0 }}
+                    ],
+                    backgroundColor: [
+                        '#34bd8a',
+                        '#2f80ed',
+                        '#ffba21'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '66%',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+})();
 </script>
 <script src="{{ asset('js/dashboard.js') }}"></script>
 @endsection
