@@ -189,7 +189,63 @@
                             @endif
                         </div>
 
+                        <div>
+                            <label>Template *</label>
 
+                            @if($isVatEnabled)
+                                @php
+                                    $defaultTemplateId = old('template_id')
+                                        ?: optional($templates->firstWhere('template_name', 'Tax Invoice Template'))->id
+                                        ?: optional($templates->firstWhere('is_default', 1))->id
+                                        ?: optional($templates->first())->id;
+                                @endphp
+                                <input type="hidden" name="template_id" value="{{ $defaultTemplateId }}">
+                                <select disabled class="form-control" style="background-color: #f3f4f6; cursor: not-allowed; color: #374151;">
+                                    <option selected>VAT Registered Company - Tax Template</option>
+                                </select>
+                                <p style="margin-top: 5px; font-size: 12px; color: #059669; font-weight: 500; display: flex; align-items: center; gap: 4px;">
+                                    <i data-lucide="info" style="width: 14px; height: 14px;"></i>
+                                    VAT registered company - Tax template automatically applied
+                                </p>
+                            @else
+                                @php
+                                    $resolvedTpl = $company ? \App\Services\TemplateResolver::resolve($company, 'INVOICE') : null;
+                                    $defaultTemplateId = old('template_id') ?: optional($resolvedTpl)->id ?: optional(($templates ?? collect())->firstWhere('is_default', 1))->id;
+                                @endphp
+                                @if(!auth()->user()->isAdmin())
+                                    @php
+                                        $lockedTemplateName = optional(($templates ?? collect())->firstWhere('id', $defaultTemplateId))->template_name
+                                            ?? (optional($resolvedTpl)->template_name ?? 'Standard Template');
+                                    @endphp
+                                    <input type="hidden" name="template_id" value="{{ $defaultTemplateId }}">
+                                    <select disabled class="form-control" style="background-color: #f3f4f6; cursor: not-allowed; color: #374151;">
+                                        <option selected>{{ $lockedTemplateName }} (Assigned)</option>
+                                    </select>
+                                    <p style="margin-top: 5px; font-size: 12px; color: #2563eb; font-weight: 500; display: flex; align-items: center; gap: 4px;">
+                                        <i data-lucide="lock" style="width: 14px; height: 14px;"></i>
+                                        Template assigned to company
+                                    </p>
+                                @else
+                                    <select
+                                        name="template_id"
+                                        required
+                                        @disabled(!$company)
+                                    >
+                                        <option value="">
+                                            Select Template
+                                        </option>
+                                        @foreach($templates ?? [] as $template)
+                                            <option
+                                                value="{{ $template->id }}"
+                                                {{ $defaultTemplateId == $template->id ? 'selected' : '' }}
+                                            >
+                                                {{ $template->template_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                @endif
+                            @endif
+                        </div>
 
                         <div>
                             <label>Invoice Date *</label>

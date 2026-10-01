@@ -1,29 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@section('title', 'Customers')
 
-    <title>Customers</title>
-
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+@section('styles')
     <link rel="stylesheet" href="{{ asset('css/customers.css') }}">
+@endsection
 
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-
-<body>
-
-@include('partials.sidebar')
-
-
-<div class="page content-wrapper">
-
-    @include('partials.topbar')
-
-
-    <main>
+@section('content')
 
         {{-- BREADCRUMB --}}
         <div class="breadcrumb">
@@ -333,15 +316,4 @@
 
         </section>
 
-    </main>
-
-</div>
-
-
-<script>
-    lucide.createIcons();
-</script>
-
-</body>
-
-</html>
+@endsection
