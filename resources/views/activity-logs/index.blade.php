@@ -1,48 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
+@section('title', 'Activity Logs')
 
-    <meta charset="UTF-8">
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('css/activity-logs.css') }}">
+@endsection
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Activity Logs</title>
-
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/dashboard.css') }}"
-    >
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/activity-logs.css') }}"
-    >
-
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-</head>
-
-
-<body>
-
-
-@include('partials.sidebar')
-
-
-<div class="page content-wrapper">
-
-
-    @include('partials.topbar')
-
-
-
-    <main>
+@section('content')
 
 
         {{-- BREADCRUMB --}}
@@ -618,11 +582,6 @@
         </section>
 
 
-    </main>
-
-</div>
-
-
 
 {{-- DETAILS MODAL --}}
 <div
@@ -863,9 +822,9 @@
     </div>
 
 </div>
+@endsection
 
-
-
+@section('scripts')
 <script>
 
     /*
@@ -1245,11 +1204,5 @@
     );
 
 
-    lucide.createIcons();
-
 </script>
-
-
-</body>
-
-</html>
+@endsection
