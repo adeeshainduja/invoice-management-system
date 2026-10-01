@@ -1,48 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
+@section('title', 'New Template')
 
-    <meta charset="UTF-8">
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('css/template-create.css') }}">
+@endsection
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>New Template</title>
-
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/dashboard.css') }}"
-    >
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/template-create.css') }}"
-    >
-
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-</head>
-
-
-<body>
-
-
-@include('partials.sidebar')
-
-
-<div class="page content-wrapper">
-
-
-    @include('partials.topbar')
-
-
-
-    <main>
+@section('content')
 
 
         <div class="breadcrumb">
@@ -637,14 +601,10 @@
             </div>
 
         </form>
+@endsection
 
-    </main>
-
-</div>
-
-
+@section('scripts')
 <script>
-
 function setupColorPicker(
     colorId,
     textId,
@@ -656,16 +616,13 @@ function setupColorPicker(
     const text =
         document.getElementById(textId);
 
-
     if (!picker || !text) {
         return;
     }
 
-
     picker.addEventListener(
         'input',
         function () {
-
             text.value =
                 picker.value.toUpperCase();
 
@@ -673,26 +630,20 @@ function setupColorPicker(
         }
     );
 
-
     text.addEventListener(
         'input',
         function () {
-
             let value =
                 text.value.trim();
 
-
             if (!value.startsWith('#')) {
-
                 value =
                     '#' + value;
             }
 
-
             if (
                 /^#[0-9A-Fa-f]{6}$/.test(value)
             ) {
-
                 picker.value =
                     value;
 
@@ -702,8 +653,6 @@ function setupColorPicker(
     );
 }
 
-
-
 function updateTemplatePreview()
 {
     const primary =
@@ -711,59 +660,49 @@ function updateTemplatePreview()
             'primaryColor'
         )?.value || '#163B65';
 
-
     const secondary =
         document.getElementById(
             'secondaryColor'
         )?.value || '#EAF2FB';
-
 
     const text =
         document.getElementById(
             'textColor'
         )?.value || '#0F172A';
 
-
     const accent =
         document.getElementById(
             'accentColor'
         )?.value || '#1474E8';
-
 
     const preview =
         document.getElementById(
             'templateColorPreview'
         );
 
-
     if (!preview) {
         return;
     }
-
 
     preview
         .querySelector('.preview-header')
         .style.backgroundColor =
             primary;
 
-
     preview
         .querySelector('.preview-content')
         .style.backgroundColor =
             secondary;
-
 
     preview
         .querySelector('.preview-content')
         .style.color =
             text;
 
-
     preview
         .querySelector('.preview-line')
         .style.backgroundColor =
             accent;
-
 
     preview
         .querySelector('.preview-total')
@@ -771,14 +710,11 @@ function updateTemplatePreview()
             accent;
 }
 
-
-
 setupColorPicker(
     'primaryColor',
     'primaryColorText',
     updateTemplatePreview
 );
-
 
 setupColorPicker(
     'secondaryColor',
@@ -786,13 +722,11 @@ setupColorPicker(
     updateTemplatePreview
 );
 
-
 setupColorPicker(
     'textColor',
     'textColorText',
     updateTemplatePreview
 );
-
 
 setupColorPicker(
     'accentColor',
@@ -800,14 +734,6 @@ setupColorPicker(
     updateTemplatePreview
 );
 
-
 updateTemplatePreview();
-
-lucide.createIcons();
-
 </script>
-
-
-</body>
-
-</html>
+@endsection

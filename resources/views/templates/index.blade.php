@@ -1,48 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
+@section('title', 'Templates')
 
-    <meta charset="UTF-8">
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('css/templates.css') }}">
+@endsection
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Templates</title>
-
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/dashboard.css') }}"
-    >
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/templates.css') }}"
-    >
-
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-</head>
-
-
-<body>
-
-
-@include('partials.sidebar')
-
-
-<div class="page content-wrapper">
-
-
-    @include('partials.topbar')
-
-
-
-    <main>
+@section('content')
 
 
         {{-- BREADCRUMB --}}
@@ -214,19 +178,19 @@
                             Type
                         </th>
 
-                        <th>
+                        <th class="col-center">
                             Logo
                         </th>
 
-                        <th>
+                        <th class="col-center">
                             Bank
                         </th>
 
-                        <th>
+                        <th class="col-center">
                             VAT
                         </th>
 
-                        <th>
+                        <th class="col-center">
                             Signature
                         </th>
 
@@ -315,7 +279,7 @@
                             </td>
 
                             {{-- LOGO --}}
-                            <td>
+                            <td class="col-center">
                                 @if($template->show_logo)
                                     <i data-lucide="check" class="yes-icon"></i>
                                 @else
@@ -324,7 +288,7 @@
                             </td>
 
                             {{-- BANK --}}
-                            <td>
+                            <td class="col-center">
                                 @if($template->show_bank_details)
                                     <i data-lucide="check" class="yes-icon"></i>
                                 @else
@@ -333,7 +297,7 @@
                             </td>
 
                             {{-- VAT --}}
-                            <td>
+                            <td class="col-center">
                                 @if($template->show_vat)
                                     <i data-lucide="check" class="yes-icon"></i>
                                 @else
@@ -342,7 +306,7 @@
                             </td>
 
                             {{-- SIGNATURE --}}
-                            <td>
+                            <td class="col-center">
                                 @if($template->show_signature)
                                     <i data-lucide="check" class="yes-icon"></i>
                                 @else
@@ -485,10 +449,6 @@
 
         </section>
 
-    </main>
-
-</div>
-
 {{-- DEACTIVATE TEMPLATE CONFIRMATION MODAL --}}
 <div id="deactivateModal" class="deactivate-modal-overlay" style="display: none;">
     <div class="deactivate-modal-card">
@@ -522,11 +482,10 @@
         </form>
     </div>
 </div>
+@endsection
 
+@section('scripts')
 <script>
-
-    lucide.createIcons();
-
     function openDeactivateModal(id, name) {
         const modal = document.getElementById('deactivateModal');
         const form = document.getElementById('deactivateForm');
@@ -560,10 +519,5 @@
             closeDeactivateModal();
         }
     });
-
 </script>
-
-
-</body>
-
-</html>
+@endsection
