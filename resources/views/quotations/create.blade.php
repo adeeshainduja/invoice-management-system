@@ -1,30 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@section('title', 'New Quotation')
 
-    <title>New Quotation</title>
-
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+@section('styles')
     <link rel="stylesheet" href="{{ asset('css/quotation-create.css') }}">
+@endsection
 
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-
-<body>
-
-{{-- SHARED SIDEBAR --}}
-@include('partials.sidebar')
-
-
-<div class="page content-wrapper">
-
-    @include('partials.topbar')
-
-
-    <main>
+@section('content')
 
         {{-- BREADCRUMB --}}
         <div class="breadcrumb">
@@ -251,6 +233,33 @@
                                     VAT Disabled
                                 </div>
                             @endif
+                        </div>
+
+                        <div>
+                            <label>
+                                Template *
+                            </label>
+
+                            <select
+                                name="template_id"
+                                required
+                                @disabled(!$company)
+                            >
+                                <option value="">
+                                    Select Template
+                                </option>
+                                @foreach($templates ?? [] as $template)
+                                    <option
+                                        value="{{ $template->id }}"
+                                        {{ old(
+                                            'template_id',
+                                            optional(($templates ?? collect())->firstWhere('is_default', 1))->id
+                                        ) == $template->id ? 'selected' : '' }}
+                                    >
+                                        {{ $template->template_name }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
 
 
@@ -659,12 +668,9 @@
 
         </form>
 
-    </main>
+@endsection
 
-</div>
-
-
-
+@section('scripts')
 <script>
 
     let itemIndex = 1;
@@ -1048,7 +1054,4 @@
     lucide.createIcons();
 
 </script>
-
-</body>
-
-</html>
+@endsection

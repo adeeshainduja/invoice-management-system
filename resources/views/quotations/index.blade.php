@@ -1,22 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@section('title', 'Quotations')
 
-    <title>Quotations</title>
-
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+@section('styles')
     <link rel="stylesheet" href="{{ asset('css/quotations.css') }}">
+    <style>
+        .dropdown-item-btn:hover {
+            background: #f1f5f9 !important;
+        }
+    </style>
+@endsection
 
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-
-<body>
-
-@include('partials.sidebar')
-
+@section('content')
 @php
     $quotationStats = array_merge([
         'total' => 0,
@@ -28,14 +23,6 @@
         'converted' => 0,
     ], $stats ?? []);
 @endphp
-
-
-<div class="page content-wrapper">
-
-    @include('partials.topbar')
-
-
-    <main>
 
         <div class="breadcrumb">
 
@@ -577,14 +564,10 @@
 
         </section>
 
-    </main>
+@endsection
 
-</div>
-
-
+@section('scripts')
 <script>
-    lucide.createIcons();
-
     function toggleQuotationDropdown(event, id) {
         event.stopPropagation();
         const currentDropdown = document.getElementById('dropdown-' + id);
@@ -607,12 +590,4 @@
         }
     });
 </script>
-
-<style>
-    .dropdown-item-btn:hover {
-        background: #f1f5f9 !important;
-    }
-</style>
-
-</body>
-</html>
+@endsection
