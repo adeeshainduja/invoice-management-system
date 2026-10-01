@@ -76,6 +76,24 @@
                     <i data-lucide="mail" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i>
                     {{ $customer->email ?? '-' }}
                 </p>
+
+                @if(!empty($customer->registration_number))
+                    <p>
+                        <strong>Registration Number:</strong> {{ $customer->registration_number }}
+                    </p>
+                @endif
+
+                @if(!empty($customer->tin_number))
+                    <p>
+                        <strong>TIN Number:</strong> {{ $customer->tin_number }}
+                    </p>
+                @endif
+
+                @if(!empty($customer->vat_number))
+                    <p>
+                        <strong>VAT Number:</strong> {{ $customer->vat_number }}
+                    </p>
+                @endif
             </div>
 
             <div class="info-card">

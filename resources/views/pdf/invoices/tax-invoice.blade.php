@@ -312,13 +312,16 @@
 
             <div class="field-row">
                 <span class="field-label">Purchaser TIN:</span>
-                <span class="field-value">{{ $customer->tin_number ?? $customer->vat_number ?? $customer->registration_number ?? '-' }}</span>
+                <span class="field-value">{{ (is_object($customer) ? ($customer->tin_number ?? null) : ($customer['tin_number'] ?? null)) ?: '-' }}</span>
             </div>
 
-            @if(!empty($customer->vat_number))
+            @php
+                $custVat = is_object($customer) ? ($customer->vat_number ?? null) : ($customer['vat_number'] ?? null);
+            @endphp
+            @if(!empty($custVat))
                 <div class="field-row">
                     <span class="field-label">VAT Reg. No:</span>
-                    <span class="field-value">{{ $customer->vat_number }}</span>
+                    <span class="field-value">{{ $custVat }}</span>
                 </div>
             @endif
 
