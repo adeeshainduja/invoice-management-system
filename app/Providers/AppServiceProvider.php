@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\Company;
+use App\Services\CompanyContext;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -30,17 +30,8 @@ class AppServiceProvider extends ServiceProvider
                 return;
             }
 
-            if ($user->isAdmin()) {
-                $companies = Company::where('status', 'ACTIVE')->orderBy('name')->get();
-            } else {
-                $companies = $user->accessibleCompanies()->where('companies.status', 'ACTIVE')->orderBy('name')->get();
-            }
-
-            $selectedCompanyId = request()->integer('company_id');
-            if (! $selectedCompanyId || ! $companies->contains('id', $selectedCompanyId)) {
-                $selectedCompanyId = optional($companies->first())->id;
-            }
-
+            $companies = CompanyContext::getAccessibleCompanies($user);
+            $selectedCompanyId = CompanyContext::getSelectedCompanyId($user);
             $currentCompany = $companies->firstWhere('id', $selectedCompanyId);
 
             $view->with([
