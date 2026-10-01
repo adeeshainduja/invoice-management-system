@@ -420,7 +420,7 @@
                 <div style="margin: 0 42px 20px; padding: 12px 18px; background: var(--secondary); border-left: 4px solid var(--accent); border-radius: 6px; font-size: 12px; color: var(--text);">
                     <strong>Amount in Words:</strong>
                     <span>
-                        {{ $template->show_vat ? 'One Hundred Forty-Seven Thousand Five Hundred ' . ($company->currency ?? 'LKR') . ' Only' : 'One Hundred Twenty-Five Thousand ' . ($company->currency ?? 'LKR') . ' Only' }}
+                        {{ \App\Services\NumberToWordsHelper::spell($template->show_vat ? 147500 : 125000, $company->currency ?? 'LKR') }}
                     </span>
                 </div>
 
