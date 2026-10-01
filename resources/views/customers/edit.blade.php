@@ -1,32 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@section('title', 'Edit Customer - ' . $customer->customer_name)
 
-    <title>Edit Customer - {{ $customer->customer_name }}</title>
-
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+@section('styles')
     <link rel="stylesheet" href="{{ asset('css/customer-create.css') }}">
+@endsection
 
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-
-<body>
-
-@include('partials.sidebar')
-
+@section('content')
 @php
     $companyList = $companyList ?? collect();
     $companyId = $companyId ?? $customer->company_id;
 @endphp
-
-<div class="page content-wrapper">
-
-    @include('partials.topbar')
-
-    <main>
 
         <div class="breadcrumb">
 
@@ -376,14 +360,4 @@
 
         </form>
 
-    </main>
-
-</div>
-
-<script>
-    lucide.createIcons();
-</script>
-
-</body>
-
-</html>
+@endsection
