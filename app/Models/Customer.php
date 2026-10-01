@@ -16,6 +16,7 @@ class Customer extends Model
         'customer_name',
         'business_name',
         'registration_number',
+        'tin_number',
         'vat_number',
         'email',
         'phone',

@@ -278,6 +278,19 @@
                 <div class="info-row">
 
                     <span>
+                        TIN Number
+                    </span>
+
+                    <strong>
+                        {{ $customer->tin_number ?: '-' }}
+                    </strong>
+
+                </div>
+
+
+                <div class="info-row">
+
+                    <span>
                         VAT Number
                     </span>
 
