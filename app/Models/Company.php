@@ -107,6 +107,16 @@ class Company extends Model
         }
     }
 
+    public function getTinAttribute(): ?string
+    {
+        return $this->attributes['tin_number'] ?? null;
+    }
+
+    public function setTinAttribute($value): void
+    {
+        $this->attributes['tin_number'] = $value;
+    }
+
     public function customers(): HasMany
     {
         return $this->hasMany(Customer::class);
