@@ -1,45 +1,67 @@
 .breadcrumb {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 16px;
     color: #64748b;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .breadcrumb a {
-    color: #2563eb;
+    color: #64748b;
     text-decoration: none;
+    font-weight: 500;
+}
+
+.breadcrumb a:hover {
+    color: #1f73df;
 }
 
 .templates-heading {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 22px;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
 }
 
 .templates-heading h1 {
     margin: 0;
     font-size: 30px;
-    color: #0f172a;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #071a42;
 }
 
 .templates-heading p {
-    margin: 7px 0 0;
+    margin: 6px 0 0;
     color: #64748b;
+    font-size: 16px;
+    line-height: 1.5;
 }
 
 .new-template-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    padding: 12px 18px;
-    border-radius: 7px;
-    background: #1474e8;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 8px;
+    background: #1f73df;
     color: #ffffff;
     text-decoration: none;
+    font-size: 14px;
     font-weight: 600;
+    font-family: inherit;
+    box-sizing: border-box;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+}
+
+.new-template-btn:hover {
+    background: #185db5;
 }
 
 .new-template-btn svg {
@@ -49,42 +71,65 @@
 
 .template-filter {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    padding: 16px;
+    padding: 16px 20px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 9px 9px 0 0;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    box-sizing: border-box;
 }
 
 .template-filter select {
     min-width: 220px;
     height: 42px;
-    padding: 0 12px;
+    padding: 0 14px;
     border: 1px solid #d3ddea;
-    border-radius: 7px;
+    border-radius: 8px;
     background: #ffffff;
-    color: #334155;
+    color: #071a42;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.template-filter select:focus {
+    border-color: #1f73df;
+    box-shadow: 0 0 0 3px rgba(31, 115, 223, 0.12);
 }
 
 .filter-btn,
 .clear-btn {
+    height: 42px;
     min-height: 42px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
     padding: 0 18px;
-    border-radius: 7px;
+    border-radius: 8px;
     font-size: 14px;
     font-weight: 600;
+    font-family: inherit;
+    white-space: nowrap;
+    box-sizing: border-box;
 }
 
 .filter-btn {
     border: none;
-    background: #1474e8;
+    background: #1f73df;
     color: #ffffff;
     cursor: pointer;
+    transition: background 0.15s;
+}
+
+.filter-btn:hover {
+    background: #185db5;
 }
 
 .filter-btn svg {
@@ -92,46 +137,65 @@
 }
 
 .clear-btn {
-    background: #eef3f8;
-    color: #42536e;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
     text-decoration: none;
+    font-weight: 500;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.clear-btn:hover {
+    background: #e2e8f0;
+    color: #071a42;
 }
 
 .templates-table-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-top: none;
-    border-radius: 0 0 9px 9px;
+    border-radius: 12px;
     overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    box-sizing: border-box;
 }
 
 .table-wrap {
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
 }
 
 .templates-table-card table {
     width: 100%;
+    min-width: 850px;
     border-collapse: collapse;
 }
 
 .templates-table-card thead {
-    background: #f4f7fa;
+    background: #f8fafc;
 }
 
 .templates-table-card th {
-    padding: 14px 16px;
+    padding: 12px 14px;
     text-align: left;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: #475569;
+    border-bottom: 1px solid #e2e8f0;
     white-space: nowrap;
 }
 
 .templates-table-card td {
-    padding: 14px 16px;
-    border-top: 1px solid #edf1f5;
+    padding: 12px 14px;
+    border-top: 1px solid #f1f5f9;
     font-size: 13px;
-    color: #334155;
+    font-weight: 400;
+    color: #1e293b;
+    vertical-align: middle;
 }
 
 .document-type {
