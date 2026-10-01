@@ -1,50 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
+@section('title', $template->template_name . ' - Preview')
 
-    <meta charset="UTF-8">
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('css/template-preview.css') }}">
+@endsection
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>
-        {{ $template->template_name }} - Preview
-    </title>
-
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/dashboard.css') }}"
-    >
-
-    <link
-        rel="stylesheet"
-        href="{{ asset('css/template-preview.css') }}"
-    >
-
-
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-</head>
-
-
-<body>
-
-
-@include('partials.sidebar')
-
-
-<div class="page content-wrapper">
-
-
-    @include('partials.topbar')
-
-
-
-    <main>
+@section('content')
 
 
         {{-- BREADCRUMB --}}
@@ -540,19 +502,4 @@
 
 
         </div>
-
-    </main>
-
-</div>
-
-
-<script>
-
-    lucide.createIcons();
-
-</script>
-
-
-</body>
-
-</html>
+@endsection
