@@ -130,7 +130,7 @@ class CompanyController extends Controller
             }
         }
 
-        $tin = $request->input('tin_number', $request->input('tin'));
+        $tin = $request->input('tin') !== null ? $request->input('tin') : $request->input('tin_number');
         $data['tin_number'] = $tin;
         unset($data['tin']);
 
@@ -321,36 +321,9 @@ class CompanyController extends Controller
             }
 
             if (! $chosenQTemplate->is_system && $chosenQTemplate->company_id !== null && $chosenQTemplate->company_id != $id) {
-                // If this company already has a custom template with the same name, use that one
-                $existing = DB::table('company_templates')
-                    ->where('company_id', $id)
-                    ->where('template_name', $chosenQTemplate->template_name)
-                    ->where('document_type', $chosenQTemplate->document_type)
-                    ->first();
-
-                if ($existing) {
-                    $quotationTemplateId = $existing->id;
-                } else {
-                    $quotationTemplateId = DB::table('company_templates')->insertGetId([
-                        'company_id' => $id,
-                        'document_type' => $chosenQTemplate->document_type,
-                        'template_name' => $chosenQTemplate->template_name,
-                        'header_text' => $chosenQTemplate->header_text,
-                        'footer_text' => $chosenQTemplate->footer_text,
-                        'terms_conditions' => $chosenQTemplate->terms_conditions,
-                        'show_logo' => $chosenQTemplate->show_logo,
-                        'show_bank_details' => $chosenQTemplate->show_bank_details,
-                        'show_vat' => $chosenQTemplate->show_vat,
-                        'show_signature' => $chosenQTemplate->show_signature,
-                        'template_config' => $chosenQTemplate->template_config,
-                        'is_default' => 1,
-                        'is_system' => 0,
-                        'system_key' => null,
-                        'is_active' => 1,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-                }
+                throw ValidationException::withMessages([
+                    'quotation_template_id' => 'The selected quotation template does not belong to this company.',
+                ]);
             }
         }
 
@@ -363,35 +336,9 @@ class CompanyController extends Controller
             }
 
             if (! $chosenITemplate->is_system && $chosenITemplate->company_id !== null && $chosenITemplate->company_id != $id) {
-                $existing = DB::table('company_templates')
-                    ->where('company_id', $id)
-                    ->where('template_name', $chosenITemplate->template_name)
-                    ->where('document_type', $chosenITemplate->document_type)
-                    ->first();
-
-                if ($existing) {
-                    $invoiceTemplateId = $existing->id;
-                } else {
-                    $invoiceTemplateId = DB::table('company_templates')->insertGetId([
-                        'company_id' => $id,
-                        'document_type' => $chosenITemplate->document_type,
-                        'template_name' => $chosenITemplate->template_name,
-                        'header_text' => $chosenITemplate->header_text,
-                        'footer_text' => $chosenITemplate->footer_text,
-                        'terms_conditions' => $chosenITemplate->terms_conditions,
-                        'show_logo' => $chosenITemplate->show_logo,
-                        'show_bank_details' => $chosenITemplate->show_bank_details,
-                        'show_vat' => $chosenITemplate->show_vat,
-                        'show_signature' => $chosenITemplate->show_signature,
-                        'template_config' => $chosenITemplate->template_config,
-                        'is_default' => 1,
-                        'is_system' => 0,
-                        'system_key' => null,
-                        'is_active' => 1,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-                }
+                throw ValidationException::withMessages([
+                    'invoice_template_id' => 'The selected invoice template does not belong to this company.',
+                ]);
             }
         }
 
@@ -403,7 +350,7 @@ class CompanyController extends Controller
             }
         }
 
-        $tin = $request->input('tin_number', $request->input('tin'));
+        $tin = $request->input('tin') !== null ? $request->input('tin') : $request->input('tin_number');
         $data['tin_number'] = $tin;
         unset($data['tin']);
 
