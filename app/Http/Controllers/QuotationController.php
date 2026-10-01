@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ActivityLogger;
+use App\Services\CompanyContext;
 use App\Services\TemplateResolver;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -17,21 +18,13 @@ class QuotationController extends Controller
         abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
 
         if ($request->filled('company_id')) {
-            abort_if(! $user->hasCompanyAccess($request->integer('company_id')), 403, 'Unauthorized company access.');
+            $reqId = $request->integer('company_id');
+            abort_if(! $user->hasCompanyAccess($reqId), 403, 'Unauthorized company access.');
+            CompanyContext::setSelectedCompanyId($reqId, $user);
         }
 
-        $companyList = $user->isAdmin()
-            ? DB::table('companies')
-                ->where('status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['id', 'name'])
-            : $user->accessibleCompanies()
-                ->where('companies.status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['companies.id', 'companies.name']);
-
-        $companyId = $request->integer('company_id')
-            ?: optional($companyList->first())->id;
+        $companyList = CompanyContext::getAccessibleCompanies($user);
+        $companyId = CompanyContext::getSelectedCompanyId($user);
 
         /*
         |--------------------------------------------------------------------------
@@ -193,18 +186,14 @@ class QuotationController extends Controller
             abort_if(! $user->hasCompanyAccess($request->integer('company_id')), 403, 'Unauthorized company access.');
         }
 
-        $companyList = $user->isAdmin()
-            ? DB::table('companies')
-                ->where('status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['id', 'name'])
-            : $user->accessibleCompanies()
-                ->where('companies.status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['companies.id', 'companies.name']);
+        if ($request->filled('company_id')) {
+            $reqId = $request->integer('company_id');
+            abort_if(! $user->hasCompanyAccess($reqId), 403, 'Unauthorized company access.');
+            CompanyContext::setSelectedCompanyId($reqId, $user);
+        }
 
-        $companyId = $request->integer('company_id')
-            ?: optional($companyList->first())->id;
+        $companyList = CompanyContext::getAccessibleCompanies($user);
+        $companyId = CompanyContext::getSelectedCompanyId($user);
 
         $company = null;
         $customers = collect();
