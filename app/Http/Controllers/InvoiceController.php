@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ActivityLogger;
+use App\Services\CompanyContext;
 use App\Services\TemplateResolver;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -18,21 +19,13 @@ class InvoiceController extends Controller
         abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
 
         if ($request->filled('company_id')) {
-            abort_if(! $user->hasCompanyAccess($request->integer('company_id')), 403, 'Unauthorized company access.');
+            $reqId = $request->integer('company_id');
+            abort_if(! $user->hasCompanyAccess($reqId), 403, 'Unauthorized company access.');
+            CompanyContext::setSelectedCompanyId($reqId, $user);
         }
 
-        $companyList = $user->isAdmin()
-            ? DB::table('companies')
-                ->where('status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['id', 'name'])
-            : $user->accessibleCompanies()
-                ->where('companies.status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['companies.id', 'companies.name']);
-
-        $companyId = $request->integer('company_id')
-            ?: optional($companyList->first())->id;
+        $companyList = CompanyContext::getAccessibleCompanies($user);
+        $companyId = CompanyContext::getSelectedCompanyId($user);
 
         $companyCurrency = $companyId
             ? DB::table('companies')
@@ -223,20 +216,18 @@ class InvoiceController extends Controller
             }
         }
 
-        $companyList = $user->isAdmin()
-            ? DB::table('companies')
-                ->where('status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['id', 'name'])
-            : $user->accessibleCompanies()
-                ->where('companies.status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['companies.id', 'companies.name']);
+        if ($request->filled('company_id')) {
+            $reqId = $request->integer('company_id');
+            abort_if(! $user->hasCompanyAccess($reqId), 403, 'Unauthorized company access.');
+            CompanyContext::setSelectedCompanyId($reqId, $user);
+        }
+
+        $companyList = CompanyContext::getAccessibleCompanies($user);
 
         // When coming from a quotation, pin the company to the quotation's company
         $companyId = $quotation
             ? $quotation->company_id
-            : ($request->integer('company_id') ?: optional($companyList->first())->id);
+            : CompanyContext::getSelectedCompanyId($user);
 
         $company = null;
         $customers = collect();
@@ -349,6 +340,10 @@ class InvoiceController extends Controller
         $user = $request->user();
         abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
         abort_if(! $user->hasCompanyAccess($data['company_id']), 403, 'Unauthorized company access.');
+
+        if ($request->filled('template_id')) {
+            abort_if(! $user->hasTemplateAccess($request->integer('template_id')), 403, 'Unauthorized template access.');
+        }
 
         $companyCheck = DB::table('companies')->where('id', $data['company_id'])->first();
         abort_if(! $companyCheck || $companyCheck->status !== 'ACTIVE', 403, 'Cannot create transactions for an inactive company.');

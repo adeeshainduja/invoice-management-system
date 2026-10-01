@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\CompanyContext;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,22 +15,13 @@ class DashboardController extends Controller
         abort_if(! $user || $user->status !== 'ACTIVE', 403, 'Your account is deactivated. Please contact admin.');
 
         if ($request->filled('company_id')) {
-            abort_if(! $user->hasCompanyAccess($request->integer('company_id')), 403, 'Unauthorized company access.');
+            $reqId = $request->integer('company_id');
+            abort_if(! $user->hasCompanyAccess($reqId), 403, 'Unauthorized company access.');
+            CompanyContext::setSelectedCompanyId($reqId, $user);
         }
 
-        $companies = $user->isAdmin()
-            ? DB::table('companies')
-                ->where('status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['id', 'name'])
-            : $user->accessibleCompanies()
-                ->where('companies.status', 'ACTIVE')
-                ->orderBy('name')
-                ->get(['companies.id', 'companies.name']);
-
-        $companyId = $request->integer('company_id')
-            ?: optional($companies->first())->id;
-
+        $companies = CompanyContext::getAccessibleCompanies($user);
+        $companyId = CompanyContext::getSelectedCompanyId($user);
         $company = $companies->firstWhere('id', $companyId);
 
         $query = fn ($table) => DB::table($table)
