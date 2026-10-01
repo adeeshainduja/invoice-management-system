@@ -1,26 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@section('title', 'Settings')
 
-    <title>Settings</title>
-
-    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+@section('styles')
     <link rel="stylesheet" href="{{ asset('css/settings.css') }}">
+@endsection
 
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-
-<body>
-
-@include('partials.sidebar')
-
-<div class="page content-wrapper">
-    @include('partials.topbar')
-
-    <main>
+@section('content')
 
         <div class="breadcrumb">
             <a href="{{ route('dashboard') }}">Home</a>
@@ -125,14 +111,4 @@
             </section>
 
         </div>
-
-    </main>
-
-</div>
-
-<script>
-    lucide.createIcons();
-</script>
-
-</body>
-</html>
+@endsection

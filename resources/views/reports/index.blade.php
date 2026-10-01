@@ -184,6 +184,13 @@
 @endsection
 
 @section('content')
+        {{-- BREADCRUMB --}}
+        <div class="breadcrumb">
+            <a href="{{ route('dashboard') }}">Home</a>
+            <span>›</span>
+            Reports
+        </div>
+
         <div class="heading">
             <div>
                 <h1>Reports</h1>
