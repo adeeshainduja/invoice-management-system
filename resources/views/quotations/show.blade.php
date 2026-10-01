@@ -140,6 +140,24 @@
                     {{ $customer->email ?? '-' }}
                 </p>
 
+                @if(!empty($customer->registration_number))
+                    <p>
+                        <strong>Registration Number:</strong> {{ $customer->registration_number }}
+                    </p>
+                @endif
+
+                @if(!empty($customer->tin_number))
+                    <p>
+                        <strong>TIN Number:</strong> {{ $customer->tin_number }}
+                    </p>
+                @endif
+
+                @if(!empty($customer->vat_number))
+                    <p>
+                        <strong>VAT Number:</strong> {{ $customer->vat_number }}
+                    </p>
+                @endif
+
             </div>
 
 
