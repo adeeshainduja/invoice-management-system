@@ -286,15 +286,6 @@
                         placeholder="Enter VAT number"
                     >
 
-                    <label>TIN Number</label>
-
-                    <input
-                        type="text"
-                        name="tin_number"
-                        value="{{ old('tin_number', old('tin')) }}"
-                        placeholder="Enter TIN number"
-                    >
-
                     <label>Tax Registration Number</label>
 
                     <input

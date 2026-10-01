@@ -104,6 +104,16 @@
                     >
 
 
+                    <label>TIN</label>
+
+                    <input
+                        type="text"
+                        name="tin"
+                        value="{{ old('tin', old('tin_number', $company->tin_number ?? $company->tin ?? '')) }}"
+                        placeholder="Enter TIN"
+                    >
+
+
                     <label>Website</label>
 
                     <input
@@ -285,15 +295,6 @@
                         name="vat_number"
                         value="{{ old('vat_number', $company->vat_number) }}"
                         placeholder="Enter VAT number"
-                    >
-
-                    <label>TIN Number</label>
-
-                    <input
-                        type="text"
-                        name="tin_number"
-                        value="{{ old('tin_number', $company->tin_number ?? $company->tin ?? '') }}"
-                        placeholder="Enter TIN number"
                     >
 
                     <label>Tax Registration Number</label>
