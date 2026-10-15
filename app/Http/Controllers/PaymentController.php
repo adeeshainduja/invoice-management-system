@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\ActivityLogger;
 use App\Services\CompanyContext;
+use App\Services\IncomeSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -389,7 +390,7 @@ class PaymentController extends Controller
             'invoice_id' => 'required|integer|exists:invoices,id',
             'payment_amount' => 'required|numeric|gt:0',
             'payment_date' => 'required|date',
-            'payment_method' => 'required|in:CASH,BANK_TRANSFER,CARD,CHEQUE,OTHER',
+            'payment_method' => 'required|string|max:50',
             'reference' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
         ]);
@@ -443,6 +444,19 @@ class PaymentController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            IncomeSyncService::syncInvoicePayment(
+                $paymentId,
+                $invoice->id,
+                $invoice->company_id,
+                $invoice->invoice_number,
+                $paymentDecimal,
+                $validated['payment_date'],
+                $validated['payment_method'],
+                $validated['reference'] ?? null,
+                $validated['notes'] ?? null,
+                auth()->id()
+            );
 
             $newBalance = max(0, $currentBalance - $paymentAmount);
             $currentPaid = $this->decimalToInteger($invoice->amount_paid);

@@ -59,10 +59,61 @@
     @yield('scripts')
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     if (typeof lucide !== 'undefined') {
         lucide.createIcons();
     }
+
+    // Global SweetAlert notification helper
+    window.showAppAlert = function(type, title, text) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: type,
+                title: title,
+                text: text,
+                confirmButtonColor: '#1f73df',
+                confirmButtonText: 'OK',
+            });
+        } else {
+            alert(title + (text ? '\n' + text : ''));
+        }
+    };
+
+    @if(session('success'))
+        document.addEventListener('DOMContentLoaded', function() {
+            Swal.fire({
+                icon: 'success',
+                title: 'Success!',
+                text: {!! json_encode(session('success')) !!},
+                confirmButtonColor: '#1f73df',
+                timer: 3500,
+                timerProgressBar: true
+            });
+        });
+    @endif
+
+    @if(session('error'))
+        document.addEventListener('DOMContentLoaded', function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error!',
+                text: {!! json_encode(session('error')) !!},
+                confirmButtonColor: '#dc2626'
+            });
+        });
+    @endif
+
+    @if($errors->any())
+        document.addEventListener('DOMContentLoaded', function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Action Failed',
+                html: {!! json_encode('<div style="text-align: left; font-size: 13.5px;"><ul style="padding-left: 20px; margin: 8px 0;">' . implode('', array_map(fn($e) => '<li>' . e($e) . '</li>', $errors->all())) . '</ul></div>') !!},
+                confirmButtonColor: '#dc2626'
+            });
+        });
+    @endif
 </script>
 <script src="{{ asset('js/spa-navigation.js') }}"></script>
 </body>

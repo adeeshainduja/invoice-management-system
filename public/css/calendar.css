@@ -1,0 +1,155 @@
+/* =========================================================
+   FINANCIAL CALENDAR STYLES
+   ========================================================= */
+
+.calendar-header-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    background: #fff;
+    padding: 14px 20px;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 12px;
+}
+.nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+.nav-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    background: transparent;
+}
+.day-header {
+    background: #f1f5f9;
+    padding: 10px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    border-radius: 8px;
+    letter-spacing: 0.5px;
+}
+.day-cell {
+    background: #fff;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    min-height: 125px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+    position: relative;
+}
+.day-cell:hover {
+    border-color: #1f73df;
+    box-shadow: 0 4px 12px rgba(31, 115, 223, 0.1);
+}
+.day-cell.is-today {
+    border: 2px solid #1f73df;
+    background: #fbfdff;
+}
+.day-cell.empty {
+    background: #f8fafc;
+    border-color: transparent;
+    cursor: default;
+    opacity: 0.5;
+}
+.day-number {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2px;
+}
+.day-cell.is-today .day-num-badge {
+    background: #1f73df;
+    color: #fff;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+}
+.event-pill {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pill-invoice {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+.pill-quote {
+    background: #ffedd5;
+    color: #c2410c;
+}
+.pill-income {
+    background: #dcfce7;
+    color: #15803d;
+}
+.pill-expense {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+.modal-body-section {
+    margin-bottom: 16px;
+}
+.modal-body-section h4 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.modal-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+}
+@media (max-width: 900px) {
+    .calendar-grid {
+        grid-template-columns: repeat(7, minmax(90px, 1fr));
+        overflow-x: auto;
+    }
+}

@@ -2,16 +2,23 @@
 
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\StatementController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\UserController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,6 +31,17 @@ Route::get('/', function () {
     return auth()->check()
         ? redirect()->route('dashboard')
         : redirect()->route('login');
+});
+
+Route::match(['GET', 'HEAD'], '/_boost/browser-logs', function (Request $request) {
+    if ($request->wantsJson()) {
+        return response()->json([
+            'status' => 'browser logger active',
+            'message' => 'Use POST to submit browser logs.',
+        ]);
+    }
+
+    return redirect()->route('login');
 });
 
 /*
@@ -257,6 +275,100 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
+    | Incomes
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/incomes', [IncomeController::class, 'index'])
+        ->middleware('permission:incomes.view')
+        ->name('incomes.index');
+
+    Route::get('/incomes/create', [IncomeController::class, 'create'])
+        ->middleware('permission:incomes.create')
+        ->name('incomes.create');
+
+    Route::post('/incomes', [IncomeController::class, 'store'])
+        ->middleware('permission:incomes.create')
+        ->name('incomes.store');
+
+    Route::post('/incomes/categories', [IncomeController::class, 'storeCategory'])
+        ->middleware('permission:incomes.create')
+        ->name('incomes.categories.store');
+
+    Route::get('/incomes/{income}/edit', [IncomeController::class, 'edit'])
+        ->whereNumber('income')
+        ->middleware('permission:incomes.edit')
+        ->name('incomes.edit');
+
+    Route::put('/incomes/{income}', [IncomeController::class, 'update'])
+        ->whereNumber('income')
+        ->middleware('permission:incomes.edit')
+        ->name('incomes.update');
+
+    Route::delete('/incomes/{income}', [IncomeController::class, 'destroy'])
+        ->whereNumber('income')
+        ->middleware('permission:incomes.delete')
+        ->name('incomes.destroy');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Expenses
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/expenses', [ExpenseController::class, 'index'])
+        ->middleware('permission:expenses.view')
+        ->name('expenses.index');
+
+    Route::get('/expenses/create', [ExpenseController::class, 'create'])
+        ->middleware('permission:expenses.create')
+        ->name('expenses.create');
+
+    Route::post('/expenses', [ExpenseController::class, 'store'])
+        ->middleware('permission:expenses.create')
+        ->name('expenses.store');
+
+    Route::post('/expenses/categories', [ExpenseController::class, 'storeCategory'])
+        ->middleware('permission:expenses.create')
+        ->name('expenses.categories.store');
+
+    Route::get('/expenses/{expense}/edit', [ExpenseController::class, 'edit'])
+        ->whereNumber('expense')
+        ->middleware('permission:expenses.edit')
+        ->name('expenses.edit');
+
+    Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])
+        ->whereNumber('expense')
+        ->middleware('permission:expenses.edit')
+        ->name('expenses.update');
+
+    Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])
+        ->whereNumber('expense')
+        ->middleware('permission:expenses.delete')
+        ->name('expenses.destroy');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Financial Statements
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/statements', [StatementController::class, 'index'])
+        ->middleware('permission:statements.view')
+        ->name('statements.index');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Financial Activity Calendar
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/calendar', [CalendarController::class, 'index'])
+        ->middleware('permission:calendar.view')
+        ->name('calendar.index');
+
+    /*
+    |--------------------------------------------------------------------------
     | Templates
     |--------------------------------------------------------------------------
     */
@@ -337,6 +449,30 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
+    | Documents
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/documents', [DocumentController::class, 'index'])
+        ->middleware('permission:documents.view')
+        ->name('documents.index');
+
+    Route::post('/documents', [DocumentController::class, 'store'])
+        ->middleware('permission:documents.upload')
+        ->name('documents.store');
+
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])
+        ->whereNumber('document')
+        ->middleware('permission:documents.download')
+        ->name('documents.download');
+
+    Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])
+        ->whereNumber('document')
+        ->middleware('permission:documents.delete')
+        ->name('documents.destroy');
+
+    /*
+    |--------------------------------------------------------------------------
     | Activity Logs
     |--------------------------------------------------------------------------
     */
@@ -367,6 +503,29 @@ Route::middleware('auth')->group(function () {
     Route::post('/settings/password', [SettingsController::class, 'updatePassword'])
         ->middleware('permission:settings.view')
         ->name('settings.password');
+
+    Route::get('/settings/payment-methods', [PaymentMethodController::class, 'index'])
+        ->middleware('permission:payment_methods.view')
+        ->name('settings.payment-methods.index');
+
+    Route::post('/settings/payment-methods', [PaymentMethodController::class, 'store'])
+        ->middleware('permission:payment_methods.manage')
+        ->name('settings.payment-methods.store');
+
+    Route::put('/settings/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'update'])
+        ->whereNumber('paymentMethod')
+        ->middleware('permission:payment_methods.manage')
+        ->name('settings.payment-methods.update');
+
+    Route::post('/settings/payment-methods/{paymentMethod}/toggle-status', [PaymentMethodController::class, 'toggleStatus'])
+        ->whereNumber('paymentMethod')
+        ->middleware('permission:payment_methods.manage')
+        ->name('settings.payment-methods.toggle-status');
+
+    Route::delete('/settings/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'destroy'])
+        ->whereNumber('paymentMethod')
+        ->middleware('permission:payment_methods.manage')
+        ->name('settings.payment-methods.destroy');
 
     /*
     |--------------------------------------------------------------------------

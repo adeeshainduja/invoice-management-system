@@ -3,476 +3,310 @@
 @section('title', 'Invoice Reports')
 
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('css/invoices.css') }}">
-    <style>
-        .invoice-report-stats {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .invoice-report-stats-bottom {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            margin-bottom: 28px;
-        }
-
-        @media (max-width: 1200px) {
-            .invoice-report-stats {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .invoice-report-stats-bottom {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .invoice-report-stats,
-            .invoice-report-stats-bottom {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .report-filter-card {
-            background: #ffffff;
-            border: 1px solid #e3e8f0;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 24px;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035);
-        }
-
-        .report-filter-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) auto;
-            gap: 14px;
-            align-items: flex-end;
-        }
-
-        .filter-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .filter-group label {
-            font-size: 12px;
-            font-weight: 600;
-            color: #475569;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .filter-group input,
-        .filter-group select {
-            height: 42px;
-            padding: 0 12px;
-            background: #ffffff;
-            border: 1px solid #d8dfeb;
-            border-radius: 8px;
-            color: #172033;
-            font-size: 13px;
-            outline: none;
-            width: 100%;
-        }
-
-        .filter-group input:focus,
-        .filter-group select:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
-        }
-
-        .filter-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            height: 42px;
-        }
-
-        .btn-search {
-            height: 42px;
-            padding: 0 18px;
-            border: none;
-            border-radius: 8px;
-            background: #2563eb;
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: 0.2s ease;
-        }
-
-        .btn-search:hover {
-            background: #1d4ed8;
-        }
-
-        .btn-reset {
-            height: 42px;
-            padding: 0 16px;
-            border: 1px solid #d8dfeb;
-            border-radius: 8px;
-            background: #ffffff;
-            color: #64748b;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: 0.2s ease;
-        }
-
-        .btn-reset:hover {
-            background: #f8fafc;
-            color: #0f172a;
-        }
-
-        .export-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn-export {
-            height: 40px;
-            padding: 0 14px;
-            border: 1px solid #d8dfeb;
-            border-radius: 8px;
-            background: #ffffff;
-            color: #334155;
-            font-size: 13px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            transition: 0.15s ease;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-            text-decoration: none;
-        }
-
-        .btn-export:hover {
-            background: #f8fafc;
-            border-color: #cbd5e1;
-            color: #0f172a;
-        }
-
-        .btn-export svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        .btn-print {
-            background: #f1f5f9;
-            border-color: #cbd5e1;
-        }
-
-        .btn-print:hover {
-            background: #e2e8f0;
-        }
-
-        @media print {
-            .sidebar,
-            .topbar,
-            .breadcrumb,
-            .report-filter-card,
-            .export-group,
-            .table-footer,
-            .pagination {
-                display: none !important;
-            }
-
-            .page {
-                margin-left: 0 !important;
-                width: 100% !important;
-                padding: 0 !important;
-            }
-
-            body {
-                background: #ffffff !important;
-            }
-
-            .table-card {
-                border: none !important;
-                box-shadow: none !important;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/reports.css') }}">
 @endsection
 
 @section('content')
-        {{-- BREADCRUMB --}}
-        <div class="breadcrumb">
-            <a href="{{ route('dashboard') }}">Home</a>
-            <span>›</span>
-            <a href="{{ route('reports.index') }}">Reports</a>
-            <span>›</span>
-            <span>Invoice Reports</span>
+<div class="reports-wrapper">
+
+    {{-- 1. BREADCRUMB --}}
+    <div class="rp-breadcrumb">
+        <a href="{{ route('dashboard') }}">Dashboard</a>
+        <span class="rp-breadcrumb-sep">›</span>
+        <a href="{{ route('reports.index') }}">Reports</a>
+        <span class="rp-breadcrumb-sep">›</span>
+        <span class="rp-breadcrumb-curr">Invoice Reports</span>
+    </div>
+
+    {{-- 2. PAGE HEADER --}}
+    <div class="rp-header">
+        <div class="rp-header-titles">
+            <h1>
+                <i data-lucide="receipt-text" style="color: #1f73df; width: 28px; height: 28px;"></i>
+                Invoice Reports
+            </h1>
+            <p>Detailed invoice performance and payment tracking</p>
         </div>
 
-        {{-- PAGE HEADER & EXPORT BUTTONS --}}
-        <div class="page-head">
-            <div>
-                <h1>Invoice Reports</h1>
-                <p>Detailed invoice performance and payment tracking</p>
+        <div class="rp-header-actions">
+            <a href="{{ route('reports.invoices.pdf', request()->query()) }}" class="rp-btn rp-btn-secondary" title="Export current results as PDF">
+                <i data-lucide="file-down"></i>
+                Export PDF
+            </a>
+
+            <button type="button" class="rp-btn rp-btn-secondary" onclick="alert('Export Excel feature is ready to be linked to your export engine.')">
+                <i data-lucide="sheet"></i>
+                Export Excel
+            </button>
+
+            <button type="button" class="rp-btn rp-btn-secondary" onclick="window.print()">
+                <i data-lucide="printer"></i>
+                Print
+            </button>
+        </div>
+    </div>
+
+    {{-- 3. FILTER BAR --}}
+    <section class="rp-filter-card">
+        <form method="GET" action="{{ route('reports.invoices') }}" class="rp-filter-grid">
+
+            <div class="rp-filter-group">
+                <label for="from">From Date</label>
+                <input type="date" id="from" name="from" value="{{ $from }}">
             </div>
 
-            <div class="export-group">
-                <a href="{{ route('reports.invoices.pdf', request()->query()) }}" class="btn-export">
-                    <i data-lucide="file-down"></i>
-                    Export PDF
-                </a>
+            <div class="rp-filter-group">
+                <label for="to">To Date</label>
+                <input type="date" id="to" name="to" value="{{ $to }}">
+            </div>
 
-                <!-- <button type="button" class="btn-export" onclick="alert('Export Excel feature is ready to be linked to your export engine.')">
-                    <i data-lucide="sheet"></i>
-                    Export Excel
-                </button> -->
+            <div class="rp-filter-group">
+                <label for="company_id">Company</label>
+                <select id="company_id" name="company_id">
+                    <option value="">All Companies</option>
+                    @foreach($companies as $item)
+                        <option value="{{ $item->id }}" {{ $companyId == $item->id ? 'selected' : '' }}>
+                            {{ $item->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-                <button type="button" class="btn-export btn-print" onclick="window.print()">
-                    <i data-lucide="printer"></i>
-                    Print
+            <div class="rp-filter-group">
+                <label for="customer_id">Customer</label>
+                <select id="customer_id" name="customer_id">
+                    <option value="">All Customers</option>
+                    @foreach($customers as $item)
+                        <option value="{{ $item->id }}" {{ $customerId == $item->id ? 'selected' : '' }}>
+                            {{ $item->business_name ?: $item->customer_name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="rp-filter-group">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="">All Statuses</option>
+                    <option value="PAID" {{ $status == 'PAID' ? 'selected' : '' }}>Paid</option>
+                    <option value="PARTIALLY_PAID" {{ in_array($status, ['PARTIAL', 'PARTIALLY_PAID']) ? 'selected' : '' }}>Partially Paid</option>
+                    <option value="PENDING" {{ $status == 'PENDING' ? 'selected' : '' }}>Pending</option>
+                    <option value="OVERDUE" {{ $status == 'OVERDUE' ? 'selected' : '' }}>Overdue</option>
+                    <option value="SENT" {{ $status == 'SENT' ? 'selected' : '' }}>Sent</option>
+                    <option value="DRAFT" {{ $status == 'DRAFT' ? 'selected' : '' }}>Draft</option>
+                    <option value="CANCELLED" {{ $status == 'CANCELLED' ? 'selected' : '' }}>Cancelled</option>
+                </select>
+            </div>
+
+            <div class="rp-filter-actions">
+                <button type="submit" class="rp-btn rp-btn-primary">
+                    <i data-lucide="search"></i>
+                    Search
                 </button>
+
+                <a href="{{ route('reports.invoices') }}" class="rp-btn rp-btn-secondary">
+                    <i data-lucide="rotate-ccw"></i>
+                    Reset
+                </a>
             </div>
-        </div>
 
-        {{-- FILTER AREA --}}
-        <section class="report-filter-card">
-            <form method="GET" action="{{ route('reports.invoices') }}" class="report-filter-grid">
+        </form>
+    </section>
 
-                <div class="filter-group">
-                    <label for="from">From Date</label>
-                    <input type="date" id="from" name="from" value="{{ $from }}">
-                </div>
+    {{-- 4. SUMMARY STATS ROW 1: PRIMARY FINANCIAL METRICS --}}
+    <section class="rp-kpi-grid">
 
-                <div class="filter-group">
-                    <label for="to">To Date</label>
-                    <input type="date" id="to" name="to" value="{{ $to }}">
-                </div>
-
-                <div class="filter-group">
-                    <label for="company_id">Company</label>
-                    <select id="company_id" name="company_id">
-                        <option value="">All Companies</option>
-                        @foreach($companies as $item)
-                            <option value="{{ $item->id }}" {{ $companyId == $item->id ? 'selected' : '' }}>
-                                {{ $item->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="filter-group">
-                    <label for="customer_id">Customer</label>
-                    <select id="customer_id" name="customer_id">
-                        <option value="">All Customers</option>
-                        @foreach($customers as $item)
-                            <option value="{{ $item->id }}" {{ $customerId == $item->id ? 'selected' : '' }}>
-                                {{ $item->business_name ?: $item->customer_name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="filter-group">
-                    <label for="status">Status</label>
-                    <select id="status" name="status">
-                        <option value="">All Statuses</option>
-                        <option value="PAID" {{ $status == 'PAID' ? 'selected' : '' }}>Paid</option>
-                        <option value="PARTIALLY_PAID" {{ in_array($status, ['PARTIAL', 'PARTIALLY_PAID']) ? 'selected' : '' }}>Partially Paid</option>
-                        <option value="PENDING" {{ $status == 'PENDING' ? 'selected' : '' }}>Pending</option>
-                        <option value="OVERDUE" {{ $status == 'OVERDUE' ? 'selected' : '' }}>Overdue</option>
-                        <option value="SENT" {{ $status == 'SENT' ? 'selected' : '' }}>Sent</option>
-                        <option value="DRAFT" {{ $status == 'DRAFT' ? 'selected' : '' }}>Draft</option>
-                        <option value="CANCELLED" {{ $status == 'CANCELLED' ? 'selected' : '' }}>Cancelled</option>
-                    </select>
-                </div>
-
-                <div class="filter-actions">
-                    <button type="submit" class="btn-search">
-                        <i data-lucide="search"></i>
-                        Search
-                    </button>
-
-                    <a href="{{ route('reports.invoices') }}" class="btn-reset">
-                        <i data-lucide="rotate-ccw"></i>
-                        Reset
-                    </a>
-                </div>
-
-            </form>
-        </section>
-
-        {{-- SUMMARY CARDS --}}
-        {{-- Row 1: Primary Values --}}
-        <section class="invoice-report-stats">
-
-            {{-- 1. Total Invoices --}}
-            <div class="stat-card">
-                <div class="stat-icon blue">
+        {{-- Card 1: Total Invoices --}}
+        <div class="rp-kpi-card blue">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Total Invoices</span>
+                <div class="rp-kpi-icon blue">
                     <i data-lucide="receipt-text"></i>
                 </div>
-                <div>
-                    <strong>{{ number_format($totalInvoices) }}</strong>
-                    <h3>Total Invoices</h3>
-                    <p>Total filtered invoices</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ number_format($totalInvoices) }}</div>
+            <div class="rp-kpi-sub">Total filtered invoices</div>
+        </div>
 
-            {{-- 2. Total Invoice Amount --}}
-            <div class="stat-card">
-                <div class="stat-icon purple">
+        {{-- Card 2: Total Invoice Amount --}}
+        <div class="rp-kpi-card violet">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Total Invoice Amount</span>
+                <div class="rp-kpi-icon violet">
                     <i data-lucide="coins"></i>
                 </div>
-                <div>
-                    <strong>{{ $currency }} {{ number_format($totalInvoiceAmount, 2) }}</strong>
-                    <h3>Total Invoice Amount</h3>
-                    <p>Cumulative invoice total</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ $currency }} {{ number_format($totalInvoiceAmount, 2) }}</div>
+            <div class="rp-kpi-sub">Cumulative invoice total</div>
+        </div>
 
-            {{-- 3. Paid Amount --}}
-            <div class="stat-card">
-                <div class="stat-icon green">
+        {{-- Card 3: Paid Amount --}}
+        <div class="rp-kpi-card emerald">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Paid Amount</span>
+                <div class="rp-kpi-icon emerald">
                     <i data-lucide="credit-card"></i>
                 </div>
-                <div>
-                    <strong>{{ $currency }} {{ number_format($paidAmount, 2) }}</strong>
-                    <h3>Paid Amount</h3>
-                    <p>Total payments received</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ $currency }} {{ number_format($paidAmount, 2) }}</div>
+            <div class="rp-kpi-sub">Total payments received</div>
+        </div>
 
-            {{-- 4. Outstanding Amount --}}
-            <div class="stat-card">
-                <div class="stat-icon yellow">
+        {{-- Card 4: Outstanding Amount --}}
+        <div class="rp-kpi-card amber">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Outstanding Amount</span>
+                <div class="rp-kpi-icon amber">
                     <i data-lucide="clock-3"></i>
                 </div>
-                <div>
-                    <strong>{{ $currency }} {{ number_format($outstandingAmount, 2) }}</strong>
-                    <h3>Outstanding Amount</h3>
-                    <p>Remaining balance due</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ $currency }} {{ number_format($outstandingAmount, 2) }}</div>
+            <div class="rp-kpi-sub">Remaining balance due</div>
+        </div>
 
-        </section>
+    </section>
 
-        {{-- Row 2: Status Breakdown Counts --}}
-        <section class="invoice-report-stats-bottom">
+    {{-- 5. SUMMARY STATS ROW 2: STATUS BREAKDOWN COUNTS --}}
+    <section class="rp-kpi-grid-3">
 
-            {{-- 5. Paid Invoices --}}
-            <div class="stat-card">
-                <div class="stat-icon green">
+        {{-- Paid Invoices --}}
+        <div class="rp-kpi-card emerald">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Paid Invoices</span>
+                <div class="rp-kpi-icon emerald">
                     <i data-lucide="badge-check"></i>
                 </div>
-                <div>
-                    <strong>{{ number_format($paidInvoices) }}</strong>
-                    <h3>Paid Invoices</h3>
-                    <p>Invoices fully paid</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ number_format($paidInvoices) }}</div>
+            <div class="rp-kpi-sub">Invoices fully paid</div>
+        </div>
 
-            {{-- 6. Pending Invoices --}}
-            <div class="stat-card">
-                <div class="stat-icon yellow">
+        {{-- Pending Invoices --}}
+        <div class="rp-kpi-card amber">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Pending Invoices</span>
+                <div class="rp-kpi-icon amber">
                     <i data-lucide="clock"></i>
                 </div>
-                <div>
-                    <strong>{{ number_format($pendingInvoices) }}</strong>
-                    <h3>Pending Invoices</h3>
-                    <p>Unpaid or partial invoices</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ number_format($pendingInvoices) }}</div>
+            <div class="rp-kpi-sub">Unpaid or partial invoices</div>
+        </div>
 
-            {{-- 7. Overdue Invoices --}}
-            <div class="stat-card">
-                <div class="stat-icon red">
+        {{-- Overdue Invoices --}}
+        <div class="rp-kpi-card rose">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Overdue Invoices</span>
+                <div class="rp-kpi-icon rose">
                     <i data-lucide="alert-circle"></i>
                 </div>
-                <div>
-                    <strong>{{ number_format($overdueInvoices) }}</strong>
-                    <h3>Overdue Invoices</h3>
-                    <p>Past due date with balance</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ number_format($overdueInvoices) }}</div>
+            <div class="rp-kpi-sub">Past due date with balance</div>
+        </div>
 
-        </section>
+    </section>
 
-        {{-- INVOICE TABLE --}}
-        <section class="table-card">
-            <div class="table-wrap">
-                <table>
-                    <thead>
+    {{-- 6. DATA TABLE CARD --}}
+    <section class="rp-table-card">
+        <div class="rp-table-card-head">
+            <h2>
+                <i data-lucide="list-filter" style="width: 18px; height: 18px; color: var(--rp-primary);"></i>
+                Invoice Records
+            </h2>
+            <span>
+                Showing {{ $invoices->firstItem() ?? 0 }} to {{ $invoices->lastItem() ?? 0 }} of {{ $invoices->total() }} results
+            </span>
+        </div>
+
+        <div class="rp-table-wrap">
+            <table class="rp-table">
+                <thead>
+                    <tr>
+                        <th>Invoice Number</th>
+                        <th>Customer</th>
+                        <th>Company</th>
+                        <th>Invoice Date</th>
+                        <th>Due Date</th>
+                        <th class="num">Total Amount</th>
+                        <th class="num">Paid Amount</th>
+                        <th class="num">Balance</th>
+                        <th style="text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($invoices as $invoice)
+                        @php
+                            $statusClass = strtolower(str_replace('_', '-', $invoice->status));
+                        @endphp
                         <tr>
-                            <th>Invoice Number</th>
-                            <th>Customer</th>
-                            <th>Company</th>
-                            <th>Invoice Date</th>
-                            <th>Due Date</th>
-                            <th>Total Amount</th>
-                            <th>Paid Amount</th>
-                            <th>Balance</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($invoices as $invoice)
-                            @php
-                                $statusClass = strtolower(str_replace('_', '-', $invoice->status));
-                            @endphp
-                            <tr>
-                                <td>
-                                    <strong>{{ $invoice->invoice_number }}</strong>
-                                </td>
-                                <td>
-                                    {{ $invoice->customer?->business_name ?: ($invoice->customer?->customer_name ?: '-') }}
-                                </td>
-                                <td>
-                                    {{ $invoice->company?->name ?: '-' }}
-                                </td>
-                                <td>
-                                    {{ $invoice->invoice_date ? \Carbon\Carbon::parse($invoice->invoice_date)->format('d M Y') : '-' }}
-                                </td>
-                                <td>
-                                    {{ $invoice->due_date ? \Carbon\Carbon::parse($invoice->due_date)->format('d M Y') : '-' }}
-                                </td>
-                                <td>
-                                    {{ $currency }} {{ number_format($invoice->grand_total, 2) }}
-                                </td>
-                                <td>
-                                    {{ $currency }} {{ number_format($invoice->amount_paid, 2) }}
-                                </td>
-                                <td>
-                                    <strong>{{ $currency }} {{ number_format($invoice->balance_amount, 2) }}</strong>
-                                </td>
-                                <td>
-                                    <span class="status {{ $statusClass }}">
-                                        {{ ucwords(strtolower(str_replace('_', ' ', $invoice->status))) }}
+                            <td>
+                                <strong>{{ $invoice->invoice_number }}</strong>
+                            </td>
+                            <td>
+                                <strong>{{ $invoice->customer?->business_name ?: ($invoice->customer?->customer_name ?: '-') }}</strong>
+                                @if($invoice->customer?->customer_name && $invoice->customer?->business_name)
+                                    <div style="font-size: 11.5px; color: var(--rp-slate-400);">{{ $invoice->customer->customer_name }}</div>
+                                @endif
+                            </td>
+                            <td>
+                                {{ $invoice->company?->name ?: '-' }}
+                            </td>
+                            <td>
+                                {{ $invoice->invoice_date ? \Carbon\Carbon::parse($invoice->invoice_date)->format('d M Y') : '-' }}
+                            </td>
+                            <td>
+                                @if($invoice->due_date)
+                                    @php
+                                        $isOverdue = \Carbon\Carbon::parse($invoice->due_date)->isPast() && $invoice->balance_amount > 0 && !in_array($invoice->status, ['PAID', 'CANCELLED']);
+                                    @endphp
+                                    <span style="{{ $isOverdue ? 'color: var(--rp-rose); font-weight: 600;' : '' }}">
+                                        {{ \Carbon\Carbon::parse($invoice->due_date)->format('d M Y') }}
                                     </span>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="9" class="empty-state">
-                                    <i data-lucide="file-x2"></i>
-                                    <p>No invoices found matching the specified criteria</p>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                @else
+                                    -
+                                @endif
+                            </td>
+                            <td class="num">
+                                {{ $currency }} {{ number_format($invoice->grand_total, 2) }}
+                            </td>
+                            <td class="num" style="color: #047857; font-weight: 600;">
+                                {{ $currency }} {{ number_format($invoice->amount_paid, 2) }}
+                            </td>
+                            <td class="num" style="{{ $invoice->balance_amount > 0 ? 'color: #b45309; font-weight: 700;' : 'color: var(--rp-slate-400);' }}">
+                                {{ $currency }} {{ number_format($invoice->balance_amount, 2) }}
+                            </td>
+                            <td style="text-align: center;">
+                                <span class="rp-badge rp-badge-{{ $statusClass }}">
+                                    {{ ucwords(strtolower(str_replace('_', ' ', $invoice->status))) }}
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="9" class="rp-empty-state">
+                                <i data-lucide="file-x-2"></i>
+                                <p>No invoices found matching the specified criteria</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-            <div class="table-footer">
-                <span>
+        @if($invoices->hasPages() || $invoices->total() > 0)
+            <div class="rp-table-footer">
+                <div>
                     Showing {{ $invoices->firstItem() ?? 0 }}
                     to {{ $invoices->lastItem() ?? 0 }}
                     of {{ $invoices->total() }} invoices
-                </span>
+                </div>
+                <div>
+                    {{ $invoices->links() }}
+                </div>
             </div>
-        </section>
+        @endif
+    </section>
+
+</div>
 @endsection

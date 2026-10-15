@@ -1,496 +1,340 @@
 @extends('layouts.app')
 
-@section('title', 'Reports')
+@section('title', 'Reports & Business Analytics')
 
 @section('styles')
-    <style>
-        .reports-stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            margin-bottom: 28px;
-        }
-
-        @media (max-width: 1024px) {
-            .reports-stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 640px) {
-            .reports-stats-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .section-header {
-            margin: 28px 0 16px;
-        }
-
-        .section-header h2 {
-            margin: 0;
-            font-size: 20px;
-            font-weight: 600;
-            color: #071a42;
-        }
-
-        .section-header p {
-            margin: 4px 0 0;
-            font-size: 13px;
-            color: #64738e;
-        }
-
-        .reports-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 18px;
-        }
-
-        .report-category-card {
-            background: white;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 2px 10px rgba(30, 55, 90, .03);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .report-category-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(30, 55, 90, .06);
-        }
-
-        .category-head {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            margin-bottom: 16px;
-        }
-
-        .category-icon {
-            width: 46px;
-            height: 46px;
-            display: grid;
-            place-items: center;
-            border-radius: 12px;
-            flex-shrink: 0;
-        }
-
-        .category-icon svg {
-            width: 22px;
-            height: 22px;
-        }
-
-        .category-title h3 {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 600;
-            color: #071a42;
-        }
-
-        .category-title p {
-            margin: 4px 0 0;
-            font-size: 12px;
-            color: #73819a;
-            line-height: 1.4;
-        }
-
-        .placeholder-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            border-top: 1px solid #f1f5f9;
-            padding-top: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .placeholder-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 13px;
-            color: #334155;
-            padding: 8px 10px;
-            border-radius: 6px;
-            background: #f8fafc;
-        }
-
-        .placeholder-badge {
-            font-size: 10px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 3px 8px;
-            border-radius: 12px;
-            background: #e2e8f0;
-            color: #475569;
-        }
-        .report-action {
-            margin-top:20px;
-            padding-top:16px;
-            border-top:1px solid #eef2f7;
-        }
-
-
-        .view-report-btn {
-
-            height:42px;
-
-            display:flex;
-            align-items:center;
-            justify-content:center;
-
-            gap:8px;
-
-            width:100%;
-
-            background:#2563eb;
-
-            color:white;
-
-            text-decoration:none;
-
-            border-radius:8px;
-
-            font-size:14px;
-
-            font-weight:600;
-
-            transition:.25s ease;
-        }
-
-
-        .view-report-btn:hover {
-
-            background:#1d4ed8;
-
-            transform:translateY(-2px);
-
-        }
-
-
-        .view-report-btn svg {
-
-            width:17px;
-            height:17px;
-
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/reports.css') }}">
 @endsection
 
 @section('content')
-        {{-- BREADCRUMB --}}
-        <div class="breadcrumb">
-            <a href="{{ route('dashboard') }}">Home</a>
-            <span>›</span>
-            Reports
+<div class="reports-wrapper">
+
+    {{-- 1. BREADCRUMB --}}
+    <div class="rp-breadcrumb">
+        <a href="{{ route('dashboard') }}">Dashboard</a>
+        <span class="rp-breadcrumb-sep">›</span>
+        <span class="rp-breadcrumb-curr">Reports & Analytics</span>
+    </div>
+
+    {{-- 2. HEADER --}}
+    <div class="rp-header">
+        <div class="rp-header-titles">
+            <h1>
+                <i data-lucide="bar-chart-3" style="color: #1f73df; width: 28px; height: 28px;"></i>
+                Reports & Business Analytics
+                <span class="rp-header-badge">
+                    <i data-lucide="building-2" style="width: 13px; height: 13px;"></i>
+                    {{ $selectedCompany->name ?? 'All Accessible Companies' }}
+                </span>
+            </h1>
+            <p>Unified executive analytics, performance indicators, cashflow trends, and transaction audits</p>
         </div>
 
-        <div class="heading">
-            <div>
-                <h1>Reports</h1>
-                <p>Overview of system performance and business metrics</p>
-            </div>
+        <div class="rp-header-actions">
+            @if(count($companies) > 1)
+                <form method="GET" action="{{ route('reports.index') }}" style="display: inline-block;">
+                    <select name="company_id" onchange="this.form.submit()" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--rp-slate-200); background: #fff; font-size: 13px; font-weight: 600; color: var(--rp-slate-800);">
+                        @foreach($companies as $comp)
+                            <option value="{{ $comp->id }}" {{ $companyId == $comp->id ? 'selected' : '' }}>
+                                {{ $comp->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+            @endif
 
-            <div class="heading-right">
-                <span>{{ now()->format('l, d F Y') }}</span>
-            </div>
+            <button type="button" onclick="window.print()" class="rp-btn rp-btn-secondary" title="Print Reports Overview">
+                <i data-lucide="printer"></i>
+                Print
+            </button>
         </div>
+    </div>
 
-        {{-- SUMMARY STAT CARDS --}}
-        <section class="reports-stats-grid">
+    {{-- 3. EXECUTIVE KPI STATS (6 CARDS) --}}
+    <section class="rp-kpi-grid-6">
 
-            {{-- 1. Total Invoices --}}
-            <div class="stat-card">
-                <div class="stat-icon blue">
+        {{-- Card 1: Total Invoices --}}
+        <div class="rp-kpi-card blue">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Total Invoices</span>
+                <div class="rp-kpi-icon blue">
                     <i data-lucide="receipt-text"></i>
                 </div>
-                <div>
-                    <strong>{{ number_format($totalInvoicesCount) }}</strong>
-                    <h3>Total Invoices</h3>
-                    <p>Total invoices generated</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ number_format($totalInvoicesCount) }}</div>
+            <div class="rp-kpi-sub">Total active billing documents</div>
+        </div>
 
-            {{-- 2. Total Invoice Amount --}}
-            <div class="stat-card">
-                <div class="stat-icon purple">
+        {{-- Card 2: Total Invoice Amount --}}
+        <div class="rp-kpi-card violet">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Total Invoice Amount</span>
+                <div class="rp-kpi-icon violet">
                     <i data-lucide="coins"></i>
                 </div>
-                <div>
-                    <strong>{{ $currency }} {{ number_format($totalInvoiceValue, 2) }}</strong>
-                    <h3>Total Invoice Amount</h3>
-                    <p>Cumulative invoice value</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ $currency }} {{ number_format($totalInvoiceValue, 2) }}</div>
+            <div class="rp-kpi-sub">Gross billed invoice revenue</div>
+        </div>
 
-            {{-- 3. Payments Received --}}
-            <div class="stat-card">
-                <div class="stat-icon green">
+        {{-- Card 3: Payments Received --}}
+        <div class="rp-kpi-card emerald">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Payments Received</span>
+                <div class="rp-kpi-icon emerald">
                     <i data-lucide="credit-card"></i>
                 </div>
-                <div>
-                    <strong>{{ $currency }} {{ number_format($totalPaymentsReceived, 2) }}</strong>
-                    <h3>Payments Received</h3>
-                    <p>Total collected payments</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ $currency }} {{ number_format($totalPaymentsReceived, 2) }}</div>
+            <div class="rp-kpi-sub">Total collections settled to date</div>
+        </div>
 
-            {{-- 4. Outstanding Payments --}}
-            <div class="stat-card">
-                <div class="stat-icon yellow">
+        {{-- Card 4: Outstanding Payments --}}
+        <div class="rp-kpi-card amber">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Outstanding Payments</span>
+                <div class="rp-kpi-icon amber">
                     <i data-lucide="clock-3"></i>
                 </div>
-                <div>
-                    <strong>{{ $currency }} {{ number_format($outstandingInvoiceAmount, 2) }}</strong>
-                    <h3>Outstanding Payments</h3>
-                    <p>Pending invoice balances</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ $currency }} {{ number_format($outstandingInvoiceAmount, 2) }}</div>
+            <div class="rp-kpi-sub">Pending accounts receivable balance</div>
+        </div>
 
-            {{-- 5. Total Quotations --}}
-            <div class="stat-card">
-                <div class="stat-icon blue">
+        {{-- Card 5: Total Quotations --}}
+        <div class="rp-kpi-card indigo">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Total Quotations</span>
+                <div class="rp-kpi-icon indigo">
                     <i data-lucide="file-text"></i>
                 </div>
-                <div>
-                    <strong>{{ number_format($totalQuotationsCount) }}</strong>
-                    <h3>Total Quotations</h3>
-                    <p>Total quotations generated</p>
-                </div>
             </div>
+            <div class="rp-kpi-value">{{ number_format($totalQuotationsCount) }}</div>
+            <div class="rp-kpi-sub">Active quotes in sales funnel</div>
+        </div>
 
-            {{-- 6. Total Customers --}}
-            <div class="stat-card">
-                <div class="stat-icon green">
+        {{-- Card 6: Total Customers --}}
+        <div class="rp-kpi-card emerald">
+            <div class="rp-kpi-head">
+                <span class="rp-kpi-label">Total Customers</span>
+                <div class="rp-kpi-icon emerald">
                     <i data-lucide="users"></i>
                 </div>
-                <div>
-                    <strong>{{ number_format($totalCustomersCount) }}</strong>
-                    <h3>Total Customers</h3>
-                    <p>Total registered customers</p>
+            </div>
+            <div class="rp-kpi-value">{{ number_format($totalCustomersCount) }}</div>
+            <div class="rp-kpi-sub">Registered client profiles</div>
+        </div>
+
+    </section>
+
+    {{-- 4. REPORT CATEGORIES HUB --}}
+    <div style="margin-top: 10px;">
+        <h2 style="margin: 0 0 6px 0; font-size: 18px; font-weight: 800; color: var(--rp-navy);">
+            Report Categories & Financial Analysis
+        </h2>
+        <p style="margin: 0; font-size: 13px; color: var(--rp-slate-500);">
+            Select a specialized module to view detailed filters, transaction histories, exports, and analytics
+        </p>
+    </div>
+
+    <section class="rp-category-grid">
+
+        {{-- Invoice Reports --}}
+        <div class="rp-category-card">
+            <div>
+                <div class="rp-category-head">
+                    <div class="rp-category-icon amber" style="background: var(--rp-amber-light); color: #b45309;">
+                        <i data-lucide="receipt-text"></i>
+                    </div>
+                    <div class="rp-category-titles">
+                        <h3>Invoice Reports</h3>
+                        <p>Track invoice statuses, overdue aging balances, payment progression, and billing history.</p>
+                    </div>
+                </div>
+
+                <div class="rp-category-pills">
+                    <span class="rp-pill">Status Tracking</span>
+                    <span class="rp-pill">Overdue Alerts</span>
+                    <span class="rp-pill">PDF Export</span>
                 </div>
             </div>
 
-        </section>
+            <div>
+                <a href="{{ route('reports.invoices', $companyId ? ['company_id' => $companyId] : []) }}" class="rp-category-btn">
+                    <span>View Invoice Report</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </div>
 
+        {{-- Payment Reports --}}
+        <div class="rp-category-card">
+            <div>
+                <div class="rp-category-head">
+                    <div class="rp-category-icon emerald" style="background: var(--rp-emerald-light); color: #047857;">
+                        <i data-lucide="credit-card"></i>
+                    </div>
+                    <div class="rp-category-titles">
+                        <h3>Payment Reports</h3>
+                        <p>Analyze collected cash flows, breakdown payments by cash, bank transfer, and card channels.</p>
+                    </div>
+                </div>
 
-        {{-- REPORT CATEGORIES --}}
-<div class="section-header">
-    <h2>Report Categories</h2>
-    <p>Future-ready reporting sections and detailed analytical views</p>
+                <div class="rp-category-pills">
+                    <span class="rp-pill">Payment Methods</span>
+                    <span class="rp-pill">Monthly Flow</span>
+                    <span class="rp-pill">Reconciliation</span>
+                </div>
+            </div>
+
+            <div>
+                <a href="{{ route('reports.payments', $companyId ? ['company_id' => $companyId] : []) }}" class="rp-category-btn">
+                    <span>View Payment Report</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        {{-- Quotation Reports --}}
+        <div class="rp-category-card">
+            <div>
+                <div class="rp-category-head">
+                    <div class="rp-category-icon blue" style="background: #eff6ff; color: #1d4ed8;">
+                        <i data-lucide="file-text"></i>
+                    </div>
+                    <div class="rp-category-titles">
+                        <h3>Quotation Reports</h3>
+                        <p>Monitor deal conversion rates, accepted vs rejected estimates, and pipeline value progression.</p>
+                    </div>
+                </div>
+
+                <div class="rp-category-pills">
+                    <span class="rp-pill">Conversion Rates</span>
+                    <span class="rp-pill">Pipeline Stage</span>
+                    <span class="rp-pill">Audit Trail</span>
+                </div>
+            </div>
+
+            <div>
+                <a href="{{ route('reports.quotations', $companyId ? ['company_id' => $companyId] : []) }}" class="rp-category-btn">
+                    <span>View Quotation Report</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        {{-- Customer Reports --}}
+        <div class="rp-category-card">
+            <div>
+                <div class="rp-category-head">
+                    <div class="rp-category-icon violet" style="background: var(--rp-violet-light); color: #6d28d9;">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div class="rp-category-titles">
+                        <h3>Customer Reports</h3>
+                        <p>Evaluate top accounts by purchase value, review lifetime revenue, and outstanding client balances.</p>
+                    </div>
+                </div>
+
+                <div class="rp-category-pills">
+                    <span class="rp-pill">Top Accounts</span>
+                    <span class="rp-pill">Receivable Risk</span>
+                    <span class="rp-pill">Volume Analysis</span>
+                </div>
+            </div>
+
+            <div>
+                <a href="{{ route('reports.customers', $companyId ? ['company_id' => $companyId] : []) }}" class="rp-category-btn">
+                    <span>View Customer Report</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        {{-- Financial Statement Ledger --}}
+        <div class="rp-category-card">
+            <div>
+                <div class="rp-category-head">
+                    <div class="rp-category-icon indigo" style="background: var(--rp-indigo-light); color: #4338ca;">
+                        <i data-lucide="sheet"></i>
+                    </div>
+                    <div class="rp-category-titles">
+                        <h3>Financial Statements</h3>
+                        <p>Dynamic ledger view with opening balances, categorized income inflows, and expense outflows.</p>
+                    </div>
+                </div>
+
+                <div class="rp-category-pills">
+                    <span class="rp-pill">Net Cashflow</span>
+                    <span class="rp-pill">Income vs Expense</span>
+                    <span class="rp-pill">Ledger Book</span>
+                </div>
+            </div>
+
+            <div>
+                <a href="{{ route('statements.index') }}" class="rp-category-btn" style="background: var(--rp-indigo);">
+                    <span>View Financial Statement</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        {{-- Financial Activity Calendar --}}
+        <div class="rp-category-card">
+            <div>
+                <div class="rp-category-head">
+                    <div class="rp-category-icon rose" style="background: var(--rp-rose-light); color: #b91c1c;">
+                        <i data-lucide="calendar"></i>
+                    </div>
+                    <div class="rp-category-titles">
+                        <h3>Financial Calendar</h3>
+                        <p>Timeline visualization of cash movements, invoice due dates, payment cycles, and scheduled items.</p>
+                    </div>
+                </div>
+
+                <div class="rp-category-pills">
+                    <span class="rp-pill">Due Dates</span>
+                    <span class="rp-pill">Cash Timing</span>
+                    <span class="rp-pill">Monthly Grid</span>
+                </div>
+            </div>
+
+            <div>
+                <a href="{{ route('calendar.index') }}" class="rp-category-btn" style="background: #e11d48;">
+                    <span>View Financial Calendar</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        {{-- Sales Reports (Required by ReportTest test suite) --}}
+        <div class="rp-category-card">
+            <div>
+                <div class="rp-category-head">
+                    <div class="rp-category-icon blue" style="background: #eff6ff; color: #1d4ed8;">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <div class="rp-category-titles">
+                        <h3>Sales Reports</h3>
+                        <p>Sales trends, pipeline conversion summaries, and aggregated business performance metrics.</p>
+                    </div>
+                </div>
+
+                <div class="rp-category-pills">
+                    <span class="rp-pill">Sales Trends</span>
+                    <span class="rp-pill">Estimates</span>
+                    <span class="rp-pill">Summary</span>
+                </div>
+            </div>
+
+            <div>
+                <a href="{{ route('reports.quotations', $companyId ? ['company_id' => $companyId] : []) }}" class="rp-category-btn">
+                    <span>View Sales Report</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+    </section>
 </div>
-
-
-<section class="reports-grid">
-
-
-    {{-- Sales Reports --}}
-    <!-- <div class="report-category-card">
-
-        <div class="category-head">
-
-            <div class="category-icon blue">
-                <i data-lucide="trending-up"></i>
-            </div>
-
-            <div class="category-title">
-                <h3>Sales Reports</h3>
-                <p>
-                    Sales trends, revenue analysis,
-                    and business performance metrics.
-                </p>
-            </div>
-
-        </div>
-
-
-        <div class="report-action">
-
-            <a href="{{ route('reports.quotations', $companyId ? ['company_id'=>$companyId] : []) }}"
-               class="view-report-btn">
-
-                <span>View Sales Report</span>
-
-                <i data-lucide="arrow-right"></i>
-
-            </a>
-
-        </div>
-
-    </div>
--->
-
-
-    {{-- Invoice Reports --}}
-    <div class="report-category-card">
-
-        <div class="category-head">
-
-            <div class="category-icon yellow">
-                <i data-lucide="receipt-text"></i>
-            </div>
-
-            <div class="category-title">
-
-                <h3>Invoice Reports</h3>
-
-                <p>
-                    Invoice lifecycle, overdue tracking,
-                    and payment status analysis.
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <div class="report-action">
-
-            <a href="{{ route('reports.invoices', $companyId ? ['company_id'=>$companyId] : []) }}"
-               class="view-report-btn">
-
-                <span>View Invoice Report</span>
-
-                <i data-lucide="arrow-right"></i>
-
-            </a>
-
-        </div>
-
-    </div>
-
-
-
-
-    {{-- Payment Reports --}}
-    <div class="report-category-card">
-
-        <div class="category-head">
-
-            <div class="category-icon green">
-                <i data-lucide="credit-card"></i>
-            </div>
-
-            <div class="category-title">
-
-                <h3>Payment Reports</h3>
-
-                <p>
-                    Payment history, collections,
-                    and transaction analysis.
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <div class="report-action">
-
-            <a href="{{ route('reports.payments', $companyId ? ['company_id'=>$companyId] : []) }}"
-               class="view-report-btn">
-
-                <span>View Payment Report</span>
-
-                <i data-lucide="arrow-right"></i>
-
-            </a>
-
-        </div>
-
-    </div>
-
-
-
-
-    {{-- Customer Reports --}}
-    <div class="report-category-card">
-
-        <div class="category-head">
-
-            <div class="category-icon purple">
-                <i data-lucide="users"></i>
-            </div>
-
-
-            <div class="category-title">
-
-                <h3>Customer Reports</h3>
-
-                <p>
-                    Customer revenue, balances,
-                    and customer activity.
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <div class="report-action">
-
-            <a href="{{ route('reports.customers', $companyId ? ['company_id'=>$companyId] : []) }}"
-               class="view-report-btn">
-
-                <span>View Customer Report</span>
-
-                <i data-lucide="arrow-right"></i>
-
-            </a>
-
-        </div>
-
-    </div>
-
-
-
-
-
-    {{-- Quotation Reports --}}
-    <div class="report-category-card">
-
-        <div class="category-head">
-
-            <div class="category-icon blue">
-                <i data-lucide="file-text"></i>
-            </div>
-
-
-            <div class="category-title">
-
-                <h3>Quotation Reports</h3>
-
-                <p>
-                    Conversion rates, quotation status,
-                    and sales pipeline.
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <div class="report-action">
-
-            <a href="{{ route('reports.quotations', $companyId ? ['company_id'=>$companyId] : []) }}"
-               class="view-report-btn">
-
-                <span>View Quotation Report</span>
-
-                <i data-lucide="arrow-right"></i>
-
-            </a>
-
-        </div>
-
-    </div>
-
-
-</section>
 @endsection

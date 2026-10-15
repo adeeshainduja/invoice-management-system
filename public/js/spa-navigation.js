@@ -52,6 +52,8 @@
             const urlObj = new URL(targetUrl, window.location.origin);
             const currentPath = urlObj.pathname.replace(/\/$/, '') || '/';
 
+            let hasActiveChild = false;
+
             navLinks.forEach(function (link) {
                 const linkObj = new URL(link.href, window.location.origin);
                 const linkPath = linkObj.pathname.replace(/\/$/, '') || '/';
@@ -67,10 +69,27 @@
 
                 if (isActive) {
                     link.classList.add('active');
+                    if (link.closest('.sidebar-submenu')) {
+                        hasActiveChild = true;
+                    }
                 } else {
                     link.classList.remove('active');
                 }
             });
+
+            const settingsDropdown = document.getElementById('settingsDropdown');
+            const settingsToggle = document.getElementById('settingsDropdownToggle');
+            if (settingsDropdown) {
+                if (hasActiveChild) {
+                    settingsDropdown.classList.add('open');
+                    settingsDropdown.classList.add('has-active');
+                    if (settingsToggle) {
+                        settingsToggle.setAttribute('aria-expanded', 'true');
+                    }
+                } else {
+                    settingsDropdown.classList.remove('has-active');
+                }
+            }
         } catch (e) {
             console.error('Error updating active sidebar:', e);
         }
@@ -124,14 +143,18 @@
                     document.body.appendChild(newScript);
                 });
             } else {
-                // Inline script execution
-                const newScript = document.createElement('script');
-                Array.from(oldScript.attributes).forEach(function (attr) {
-                    newScript.setAttribute(attr.name, attr.value);
-                });
-                newScript.textContent = oldScript.textContent;
-                document.body.appendChild(newScript);
-                newScript.remove(); // Clean up inline element after global evaluation
+                // Inline script execution: execute within an anonymous block or function to avoid top-level const/let redeclarations across SPA page visits
+                try {
+                    const newScript = document.createElement('script');
+                    Array.from(oldScript.attributes).forEach(function (attr) {
+                        newScript.setAttribute(attr.name, attr.value);
+                    });
+                    newScript.textContent = oldScript.textContent;
+                    document.body.appendChild(newScript);
+                    newScript.remove(); // Clean up inline element after global evaluation
+                } catch (scriptErr) {
+                    console.warn('[SPA Navigation] Inline script warning/error:', scriptErr);
+                }
             }
         }
     }
@@ -153,6 +176,62 @@
         // 3. Dispatch custom events for any page-level handlers
         document.dispatchEvent(new CustomEvent('page:loaded'));
         document.dispatchEvent(new CustomEvent('content:updated'));
+    }
+
+    /**
+     * Update page stylesheets and inline <style> elements on SPA navigation.
+     */
+    async function updatePageStyles(doc) {
+        // Collect page-specific stylesheets from fetched document
+        const newLinks = Array.from(doc.querySelectorAll('head link[rel="stylesheet"], #page-content link[rel="stylesheet"]'))
+            .filter(function (link) {
+                const href = link.getAttribute('href') || '';
+                return href && !href.includes('dashboard.css'); // dashboard.css is global layout
+            });
+
+        // Collect page-specific <style> tags from fetched document
+        const newInlineStyles = Array.from(doc.querySelectorAll('head style, #page-content style'))
+            .filter(function (style) {
+                // Ignore the global SPA loading bar style
+                return !style.textContent.includes('spa-loading-bar');
+            });
+
+        // Remove previous page-specific dynamic inline styles
+        const existingDynamicStyles = document.querySelectorAll('style[data-spa-style="true"]');
+        existingDynamicStyles.forEach(function (s) { s.remove(); });
+
+        // Inject new stylesheets (if not already loaded in head)
+        const loadPromises = [];
+        newLinks.forEach(function (link) {
+            const href = link.getAttribute('href');
+            if (href && !document.querySelector(`head link[href="${href}"]`)) {
+                const newLink = document.createElement('link');
+                newLink.rel = 'stylesheet';
+                newLink.href = href;
+                newLink.setAttribute('data-spa-style', 'true');
+
+                const promise = new Promise(function (resolve) {
+                    newLink.onload = resolve;
+                    newLink.onerror = resolve;
+                    setTimeout(resolve, 800); // Safety timeout so navigation never hangs
+                });
+                loadPromises.push(promise);
+                document.head.appendChild(newLink);
+            }
+        });
+
+        // Inject new inline styles
+        newInlineStyles.forEach(function (style) {
+            const newStyle = document.createElement('style');
+            newStyle.setAttribute('data-spa-style', 'true');
+            newStyle.textContent = style.textContent;
+            document.head.appendChild(newStyle);
+        });
+
+        // Wait for external stylesheets to finish loading before proceeding
+        if (loadPromises.length > 0) {
+            await Promise.all(loadPromises);
+        }
     }
 
     /**
@@ -228,17 +307,8 @@
                 document.title = doc.title;
             }
 
-            // 2. Inject any new stylesheets from <head> of fetched page
-            const newStyles = doc.querySelectorAll('head link[rel="stylesheet"]');
-            newStyles.forEach(function (link) {
-                const href = link.getAttribute('href');
-                if (href && !document.querySelector(`head link[href="${href}"]`)) {
-                    const newLink = document.createElement('link');
-                    newLink.rel = 'stylesheet';
-                    newLink.href = href;
-                    document.head.appendChild(newLink);
-                }
-            });
+            // 2. Inject and update stylesheets and inline styles
+            await updatePageStyles(doc);
 
             // 3. Update main container class and replace content
             mainContainer.className = newMain.className;

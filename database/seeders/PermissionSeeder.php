@@ -45,6 +45,18 @@ class PermissionSeeder extends Seeder
             ['key' => 'payments.create', 'name' => 'Create Payments', 'module' => 'Payments'],
             ['key' => 'payments.edit', 'name' => 'Edit Payments', 'module' => 'Payments'],
 
+            // Incomes
+            ['key' => 'incomes.view', 'name' => 'View Incomes', 'module' => 'Incomes'],
+            ['key' => 'incomes.create', 'name' => 'Create Incomes', 'module' => 'Incomes'],
+            ['key' => 'incomes.edit', 'name' => 'Edit Incomes', 'module' => 'Incomes'],
+            ['key' => 'incomes.delete', 'name' => 'Delete Incomes', 'module' => 'Incomes'],
+
+            // Expenses
+            ['key' => 'expenses.view', 'name' => 'View Expenses', 'module' => 'Expenses'],
+            ['key' => 'expenses.create', 'name' => 'Create Expenses', 'module' => 'Expenses'],
+            ['key' => 'expenses.edit', 'name' => 'Edit Expenses', 'module' => 'Expenses'],
+            ['key' => 'expenses.delete', 'name' => 'Delete Expenses', 'module' => 'Expenses'],
+
             // Templates
             ['key' => 'templates.view', 'name' => 'View Templates', 'module' => 'Templates'],
             ['key' => 'templates.create', 'name' => 'Create Templates', 'module' => 'Templates'],
@@ -55,6 +67,12 @@ class PermissionSeeder extends Seeder
 
             // Settings
             ['key' => 'settings.view', 'name' => 'View Settings', 'module' => 'Settings'],
+            ['key' => 'payment_methods.view', 'name' => 'View Payment Methods', 'module' => 'Settings'],
+            ['key' => 'payment_methods.manage', 'name' => 'Manage Payment Methods', 'module' => 'Settings'],
+
+            // Financial Statements & Calendar
+            ['key' => 'statements.view', 'name' => 'View Financial Statements', 'module' => 'Finances'],
+            ['key' => 'calendar.view', 'name' => 'View Financial Calendar', 'module' => 'Finances'],
 
             // Reports
             ['key' => 'reports.view', 'name' => 'View Reports', 'module' => 'Reports'],
@@ -62,6 +80,12 @@ class PermissionSeeder extends Seeder
             ['key' => 'reports.payment.view', 'name' => 'View Payment Reports', 'module' => 'Reports'],
             ['key' => 'reports.quotation.view', 'name' => 'View Quotation Reports', 'module' => 'Reports'],
             ['key' => 'reports.customer.view', 'name' => 'View Customer Reports', 'module' => 'Reports'],
+
+            // Documents
+            ['key' => 'documents.view', 'name' => 'View Documents', 'module' => 'Documents'],
+            ['key' => 'documents.upload', 'name' => 'Upload Documents', 'module' => 'Documents'],
+            ['key' => 'documents.download', 'name' => 'Download Documents', 'module' => 'Documents'],
+            ['key' => 'documents.delete', 'name' => 'Delete Documents', 'module' => 'Documents'],
         ];
 
         foreach ($permissions as $permission) {

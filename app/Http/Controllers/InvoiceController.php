@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\ActivityLogger;
 use App\Services\CompanyContext;
+use App\Services\IncomeSyncService;
 use App\Services\TemplateResolver;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -300,7 +301,7 @@ class InvoiceController extends Controller
 
             'terms_conditions' => 'nullable|string',
 
-            'payment_method' => 'nullable|in:CASH,BANK_TRANSFER,CARD,CHEQUE,OTHER',
+            'payment_method' => 'nullable|string|max:50',
 
             'payment_date' => 'nullable|date',
 
@@ -675,27 +676,32 @@ class InvoiceController extends Controller
             }
 
             if ($hasPayment && $paymentAmount > 0) {
-                DB::table('payments')->insert([
+                $paymentDecimal = $this->integerToDecimal($paymentAmount);
+
+                $paymentId = DB::table('payments')->insertGetId([
                     'invoice_id' => $invoiceId,
-
                     'payment_date' => $data['payment_date'],
-
-                    'amount' => $this->integerToDecimal(
-                        $paymentAmount
-                    ),
-
+                    'amount' => $paymentDecimal,
                     'payment_method' => $data['payment_method'],
-
                     'reference' => $data['payment_reference'] ?? null,
-
                     'notes' => $data['payment_notes'] ?? null,
-
                     'created_by' => auth()->id(),
-
                     'created_at' => now(),
-
                     'updated_at' => now(),
                 ]);
+
+                IncomeSyncService::syncInvoicePayment(
+                    $paymentId,
+                    $invoiceId,
+                    (int) $company->id,
+                    $invoiceNumber,
+                    $paymentDecimal,
+                    $data['payment_date'],
+                    $data['payment_method'],
+                    $data['payment_reference'] ?? null,
+                    $data['payment_notes'] ?? null,
+                    auth()->id()
+                );
             }
 
             if (! empty($data['schedule_enabled'])) {

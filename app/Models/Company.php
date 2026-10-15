@@ -142,6 +142,11 @@ class Company extends Model
         return $this->hasMany(ActivityLog::class);
     }
 
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
     public function defaultQuotationTemplate()
     {
         return $this->hasOne(CompanyTemplate::class)->where('document_type', 'QUOTATION')->where('is_default', true);
@@ -262,5 +267,15 @@ class Company extends Model
     public function getLogoBase64(): ?string
     {
         return self::resolveLogoBase64($this->logo_path);
+    }
+
+    public function incomes(): HasMany
+    {
+        return $this->hasMany(Income::class);
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class);
     }
 }

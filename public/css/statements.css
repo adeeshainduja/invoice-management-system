@@ -1,0 +1,657 @@
+/* =========================================================
+   FINANCIAL STATEMENT REDESIGN - HIGH-DENSITY EXECUTIVE THEME
+   ========================================================= */
+
+/* --- Root & Layout Tokens --- */
+.statement-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-bottom: 40px;
+}
+
+/* --- Breadcrumb --- */
+.st-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #64748b;
+}
+.st-breadcrumb a {
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+.st-breadcrumb a:hover {
+    color: #1f73df;
+}
+.st-breadcrumb-separator {
+    color: #94a3b8;
+}
+.st-breadcrumb-current {
+    color: #071a42;
+    font-weight: 600;
+}
+
+/* --- Executive Header Hero --- */
+.st-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.st-header-title-box h1 {
+    margin: 0 0 6px 0;
+    font-size: 26px;
+    font-weight: 800;
+    color: #071a42;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.st-header-title-box p {
+    margin: 0;
+    font-size: 14px;
+    color: #64748b;
+}
+.st-badge-period {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+.st-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.st-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+.st-btn-print {
+    background: #ffffff;
+    color: #1e293b;
+    border-color: #cbd5e1;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.st-btn-print:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+.st-btn-primary {
+    background: #1f73df;
+    color: #ffffff;
+    box-shadow: 0 2px 4px rgba(31, 115, 223, 0.2);
+}
+.st-btn-primary:hover {
+    background: #185db5;
+}
+
+/* --- Financial KPI Cards Grid --- */
+.st-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+@media (max-width: 1024px) {
+    .st-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 640px) {
+    .st-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.st-kpi-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 20px 22px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.st-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px -2px rgba(15, 23, 42, 0.08);
+}
+.st-kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+}
+.st-kpi-card.kpi-opening::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.st-kpi-card.kpi-income::before { background: linear-gradient(90deg, #059669, #10b981); }
+.st-kpi-card.kpi-expense::before { background: linear-gradient(90deg, #dc2626, #ef4444); }
+.st-kpi-card.kpi-net::before { background: linear-gradient(90deg, #0f172a, #334155); }
+
+.st-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.st-kpi-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+}
+.st-kpi-icon-pill {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.kpi-opening .st-kpi-icon-pill { background: #eff6ff; color: #2563eb; }
+.kpi-income .st-kpi-icon-pill { background: #ecfdf5; color: #059669; }
+.kpi-expense .st-kpi-icon-pill { background: #fef2f2; color: #dc2626; }
+.kpi-net .st-kpi-icon-pill { background: #f8fafc; color: #334155; }
+
+.st-kpi-value {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 8px;
+}
+.kpi-opening .st-kpi-value { color: #0f172a; }
+.kpi-income .st-kpi-value { color: #059669; }
+.kpi-expense .st-kpi-value { color: #dc2626; }
+.kpi-net .st-kpi-value { color: #0f172a; }
+
+.st-kpi-meta {
+    font-size: 12px;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* --- Control Bar & Filters Card --- */
+.st-filter-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    padding: 16px 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+.st-filter-form {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1fr 1.3fr auto;
+    gap: 12px;
+    align-items: center;
+}
+@media (max-width: 1024px) {
+    .st-filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (max-width: 640px) {
+    .st-filter-form {
+        grid-template-columns: 1fr;
+    }
+}
+
+.st-input-icon-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.st-input-icon-wrap svg {
+    position: absolute;
+    left: 12px;
+    width: 17px;
+    height: 17px;
+    color: #94a3b8;
+    pointer-events: none;
+}
+.st-input-icon-wrap input {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px 0 38px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #0f172a;
+    transition: all 0.15s ease;
+}
+.st-input-icon-wrap input:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: #1f73df;
+    box-shadow: 0 0 0 3px rgba(31, 115, 223, 0.12);
+}
+.st-select-box {
+    position: relative;
+}
+.st-select-box select {
+    width: 100%;
+    height: 40px;
+    padding: 0 32px 0 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #0f172a;
+    appearance: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.st-select-box select:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: #1f73df;
+    box-shadow: 0 0 0 3px rgba(31, 115, 223, 0.12);
+}
+.st-select-box svg {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: #64748b;
+    pointer-events: none;
+}
+.st-filter-btn-group {
+    display: flex;
+    gap: 8px;
+}
+.st-btn-apply {
+    height: 40px;
+    padding: 0 18px;
+    background: #0f172a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+}
+.st-btn-apply:hover {
+    background: #1e293b;
+}
+.st-btn-reset {
+    height: 40px;
+    padding: 0 14px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+.st-btn-reset:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+/* --- Interactive Period Tabs --- */
+.st-period-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-top: 10px;
+    margin-top: 12px;
+    border-top: 1px solid #f1f5f9;
+}
+.st-chip {
+    padding: 5px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    background: #f8fafc;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+    transition: all 0.15s ease;
+}
+.st-chip:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+.st-chip.active {
+    background: #1f73df;
+    color: #ffffff;
+    border-color: #1f73df;
+}
+
+/* --- Ledger Table Card --- */
+.st-table-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+.st-table-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 22px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+.st-table-header-bar h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.st-table-count-badge {
+    padding: 2px 8px;
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* --- Statement Table Styling --- */
+.st-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+.st-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13.5px;
+}
+.st-table thead th {
+    background: #f8fafc;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 13px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+.st-table tbody td {
+    padding: 14px 18px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+    color: #1e293b;
+}
+.st-table tbody tr {
+    transition: background-color 0.12s ease;
+}
+.st-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Opening Balance Row Styling */
+.st-row-opening {
+    background: #f8fafc !important;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 2px solid #cbd5e1 !important;
+}
+.st-row-opening td {
+    padding: 14px 18px;
+    font-weight: 600;
+    color: #475569;
+}
+
+/* Date Cell */
+.st-date-cell {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+.st-date-main {
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 13.5px;
+}
+.st-date-sub {
+    font-size: 11.5px;
+    color: #64748b;
+}
+
+/* Description Cell */
+.st-desc-cell {
+    max-width: 320px;
+}
+.st-desc-title {
+    font-weight: 600;
+    color: #0f172a;
+    display: block;
+    margin-bottom: 2px;
+}
+.st-desc-ref {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+/* Category Badges */
+.st-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.st-badge-income {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+.st-badge-invoice {
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+.st-badge-expense {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* Payment Method Pill */
+.st-pm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    text-transform: capitalize;
+}
+
+/* Currency Amounts Cells */
+.st-cell-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.st-amt-income {
+    color: #059669;
+    font-size: 14px;
+}
+.st-amt-expense {
+    color: #dc2626;
+    font-size: 14px;
+}
+.st-amt-balance {
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 800;
+}
+.st-amt-null {
+    color: #cbd5e1;
+    font-weight: 400;
+}
+
+/* Closing Summary Row */
+.st-table tfoot tr {
+    background: #f8fafc;
+    border-top: 2px solid #cbd5e1;
+}
+.st-table tfoot td {
+    padding: 16px 18px;
+    font-weight: 800;
+}
+.st-foot-label {
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #334155;
+}
+
+/* Empty State */
+.st-empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: #64748b;
+}
+.st-empty-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    background: #f1f5f9;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+}
+.st-empty-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 6px 0;
+}
+.st-empty-desc {
+    font-size: 13.5px;
+    margin: 0;
+    color: #64748b;
+}
+
+/* --- Executive Print Template Styles --- */
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt !important;
+    }
+    .sidebar, .topbar, .st-breadcrumb, .st-header-actions, .st-filter-card, .btn, button {
+        display: none !important;
+    }
+    .page, .content-wrapper, main, #page-content {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .statement-wrapper {
+        gap: 16px !important;
+    }
+    .st-header {
+        border-bottom: 2px solid #000;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+    }
+    .st-header-title-box h1 {
+        font-size: 18pt;
+        color: #000;
+    }
+    .st-kpi-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8px !important;
+        margin-bottom: 16px !important;
+    }
+    .st-kpi-card {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        padding: 10px !important;
+    }
+    .st-kpi-value {
+        font-size: 14pt !important;
+    }
+    .st-table-card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+    .st-table thead th {
+        background: #eee !important;
+        color: #000 !important;
+        border-bottom: 1px solid #000 !important;
+    }
+    .st-table tbody td {
+        border-bottom: 1px solid #ddd !important;
+        padding: 8px 10px !important;
+    }
+    .st-amt-income { color: #00703c !important; }
+    .st-amt-expense { color: #d4351c !important; }
+    .st-badge {
+        border: 1px solid #999 !important;
+        background: none !important;
+        color: #000 !important;
+    }
+}
